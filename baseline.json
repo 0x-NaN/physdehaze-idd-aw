@@ -1,0 +1,25 @@
+{
+  "n_fog": 154,
+  "identity": {
+    "fog": {
+      "niqe": 14.0129,
+      "brisque": 34.045,
+      "rms_contrast": 0.3294,
+      "luma_ratio": 1.0,
+      "sky_cast": 0.0
+    },
+    "probe_psnr": 9.118,
+    "probe_ssim": 0.5057
+  },
+  "dcp": {
+    "fog": {
+      "niqe": 9.7995,
+      "brisque": 21.9719,
+      "rms_contrast": 0.3531,
+      "luma_ratio": 0.7333,
+      "sky_cast": 0.142
+    },
+    "probe_psnr": 19.596,
+    "probe_ssim": 0.8558
+  }
+}
