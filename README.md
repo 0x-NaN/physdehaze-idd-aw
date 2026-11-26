@@ -1,0 +1,43 @@
+# PhysDehaze on IDD-AW
+
+Physics-constrained single-image fog removal from IDD-AW RGB frames. The model predicts transmission `t` and airlight `A` and derives the restored image analytically as `J = (I - A(1-t))/t`. NIR is used only as an auxiliary supervision signal; there is no paired clear RGB ground truth for real fog.
+
+## Status
+
+Nine runs completed: V1-V3 on Kaggle T4 and 001-006 on RTX 4060. The result is a documented negative result: no run passed the validity guards, so no validated real-fog improvement is claimed. Run **005** is the human-selected qualitative checkpoint; run **006** is retained as the identity-collapse example.
+
+## What is in this repo
+
+- `RESEARCH_REPORT.md` - full write-up: architecture, baselines, all nine runs, failure taxonomy, conclusions, future directions.
+- `REASONING.md` - human visual verdict on figures 004/005/006 and the four-step checkpoint-audit hierarchy.
+- `artifacts/physdehaze_005_256.onnx` - ONNX graph for run 005 (float32 NCHW RGB, 1x3x256x256 input; outputs `restored`, `transmission`, `airlight`). Verified against PyTorch with max abs diff 2.32e-06.
+- `artifacts/export_info.json` - export metadata.
+- `code/config.py`, `code/model.py`, `code/losses.py`, `code/train.py` - editable source snapshot, currently reverted to the scaffold state.
+- `results.tsv`, `CHANGES_LOG.md`, `baseline.json` - append-only experiment record and evaluation references.
+
+Not included: the IDD-AW dataset, the clear BDD frames, the comparison figures, and the frozen harness (`common.py`, `prep.py`, `evaluate.py`, `run_exp.py`, `freeze.py`).
+
+## Model
+
+`PhysDehazeNetV3` (0.38M parameters) uses a conv encoder, two transformer blocks at 64x64, a bilinear upsample with an encoder skip, and two bounded heads: `t = 0.1 + 0.9*sigmoid(.)` and `A = 0.5 + 0.5*sigmoid(.)`. Bounding both heads prevents the saturated `t = A = 1` identity collapse seen in earlier versions. The reported T4 figure is 16.3 ms latency, 61 FPS, 133 MB peak VRAM; Jetson benchmarks have not been run.
+
+## Data and evaluation
+
+Prepared pairs live at `C:\dehaze\work\iddaw_organized` (3430 train / 475 val across FOG, RAIN, SNOW, LOWLIGHT). Clear BDD100K daytime frames (1764) were used to composite synthetic fog for runs 004-006.
+
+Reference numbers on the 154-frame FOG split: identity NIQE 14.0129 / BRISQUE 34.045; classical DCP 9.7995 / 21.9719. Guards require FOG t in [0.5, 0.9] and non-fog t >= 0.9. No-reference metrics alone are not trusted because contrast stretching can game them.
+
+## Using the ONNX artifact
+
+```powershell
+python -m pip install onnx onnxruntime
+```
+
+On Jetson, convert and compare FP16 against FP32 before trusting it:
+
+```bash
+trtexec --onnx=physdehaze_005_256.onnx --fp16 --saveEngine=physdehaze.engine \
+  --minShapes=hazy:1x3x256x256 --optShapes=hazy:1x3x256x256 --maxShapes=hazy:1x3x256x256
+```
+
+`J` divides by `t >= 0.1`, so FP16 saturation is a real risk.
