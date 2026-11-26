@@ -1,0 +1,7 @@
+id	commit	dirty	desc	epochs	minutes	status	valid	beats_identity	beats_dcp	fog_niqe	fog_brisque	luma_ratio	fog_t	sky_cast	probe_psnr	probe_ssim	human_review
+001	nogit	0	base: hpc-idd_ef1a27 params on RTX 4060	25	76.3	ok	False	False	False	15.6919	48.3438	0.8728	0.906	0.0077	22.708	0.8042	pending
+002	nogit	0	exp002: weather-supervised t separation (non-FOG t->1, FOG t<=0.85)	25	75.8	ok	False	False	False	14.6832	44.288	0.8973	0.901	0.0004	21.686	0.8072	pending
+003	nogit	0	exp003: FOG-only normalized local-contrast match to NIR (dcp+anchor off on FOG)	25	76.7	ok	False	False	False	15.1222	46.3188	0.9121	0.914	0.0077	21.861	0.8046	pending
+004	nogit	0	supervised clear-RGB: synth fog over BDD-IDD-clear, alpha=0	25	17.1	ok	False	False	False	15.0803	34.4263	0.8057	0.496	0.0264	20.739	0.8381	pending
+005	nogit	0	exp005: supervised clear-RGB, warm-pink synthetic A matching IDD-AW fog	25	19.2	ok	False	False	False	14.9261	33.4103	0.8123	0.482	0.025	17.516	0.7975	pending
+006	nogit	0	exp006: non-fog negative penalty, warm A	25	9.1	stopped_early	False	False	False	13.8308	34.3469	0.9971	0.999	0.0002	15.871	0.7238	pending
