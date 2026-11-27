@@ -27,6 +27,10 @@ Prepared pairs live at `C:\dehaze\work\iddaw_organized` (3430 train / 475 val ac
 
 Reference numbers on the 154-frame FOG split: identity NIQE 14.0129 / BRISQUE 34.045; classical DCP 9.7995 / 21.9719. Guards require FOG t in [0.5, 0.9] and non-fog t >= 0.9. No-reference metrics alone are not trusted because contrast stretching can game them.
 
+## ONNX graph notes
+
+The graph is opset 17 with a dynamic batch dimension on `hazy` (`batch x 3 x 256 x 256`) and outputs `restored`, `transmission`, and `airlight`; parameter count is 0.380M and the ONNX checker passes. Attention is exported as explicit `MatMul` and `Softmax` nodes, so Jetson TensorRT conversion must be checked with `trtexec` — this has not been tested. `restored` is clamped to [0, 1] in the graph, so the exported output cannot reveal pre-clamp highlight or shadow blowout.
+
 ## Using the ONNX artifact
 
 ```powershell
