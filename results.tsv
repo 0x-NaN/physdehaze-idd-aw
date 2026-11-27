@@ -5,3 +5,4 @@ id	commit	dirty	desc	epochs	minutes	status	valid	beats_identity	beats_dcp	fog_ni
 004	nogit	0	supervised clear-RGB: synth fog over BDD-IDD-clear, alpha=0	25	17.1	ok	False	False	False	15.0803	34.4263	0.8057	0.496	0.0264	20.739	0.8381	pending
 005	nogit	0	exp005: supervised clear-RGB, warm-pink synthetic A matching IDD-AW fog	25	19.2	ok	False	False	False	14.9261	33.4103	0.8123	0.482	0.025	17.516	0.7975	pending
 006	nogit	0	exp006: non-fog negative penalty, warm A	25	9.1	stopped_early	False	False	False	13.8308	34.3469	0.9971	0.999	0.0002	15.871	0.7238	pending
+007	f8deca0	1	audit-fix bundle: synth_bdd identity calibration (id_prob=0.25) + mixed airlight + spatial bias + nonfog monitor	25	34.7	ok	True	True	False	10.6425	28.157	0.8863	0.883	0.008	20.541	0.7368	pending

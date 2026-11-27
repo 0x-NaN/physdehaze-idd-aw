@@ -122,3 +122,13 @@ Result of check: No. IDD-AW raw train has only FOG/LOWLIGHT/RAIN/SNOW; the organ
 - Issue: the non-fog penalty is not selective. Applied from step 1 at lam_tneg=0.5 to the shared t-head, it dominates the synthetic-fog recon (fit on BDD clear, a different domain), so the easiest joint optimum is t~1 everywhere. FOG t 0.999 fails [0.5,0.9]. This is the opposite failure to 004/005 (which fired on non-fog), not a fix.
 - Decision: REVERT (invalid). 3rd consecutive invalid in the supervised sub-series (004, 005, 006) -> STOP and report. No further runs without human direction. The epoch-10 lam_tneg=1.0 rule did not apply (FOG t was already too high by epoch 2).
 - Human must view runs/006/fig_fog_compare.png.
+
+### 007 - audit-fix bundle: synth_bdd identity calibration + mixed airlight + spatial bias + non-FOG monitor  (2026-11-27)
+- Result: valid=T, fog_brisque=28.157, fog_niqe=10.6425, luma_ratio=0.8863, fog_t=0.883, sky_cast=0.008
+- Issue: first valid run; beats identity (NIQE 10.64 < 14.01, BRISQUE 28.16 < 34.05) but not DCP BRISQUE 21.97; human visual check pending.
+- Decision: KEEP - all guards pass and per-weather non-FOG median t is 0.993; code, README, and handoff context updated. Human to open runs/007/fig_fog_compare.png before any final visual claim.
+
+### Verification after 007 key-compat shim (2026-11-27)
+- check.py re-run after the `load_state_dict` key mapping change: CHECK OK, RTX 4060, 0.384M params, data path present.
+- evaluate.py --tag 007 re-run after the key mapping change: verdict unchanged, valid=True, BRISQUE 28.157, NIQE 10.6425, FOG t 0.883.
+- Decision: KEEP - source, checkpoint loading, and published metrics agree before push.

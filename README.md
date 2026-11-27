@@ -4,24 +4,32 @@ Physics-constrained single-image fog removal from IDD-AW RGB frames. The model p
 
 ## Status
 
-Nine runs completed: V1-V3 on Kaggle T4 and 001-006 on RTX 4060. The result is a documented negative result: no run passed the validity guards, so no validated real-fog improvement is claimed. Run **005** is the human-selected qualitative checkpoint; run **006** is retained as the identity-collapse example.
+Ten runs completed: V1-V3 on Kaggle T4 and 001-007 on RTX 4060. Run **007** is the first run to pass all validity guards (BRISQUE 28.157, NIQE 10.6425, FOG t 0.883, min non-FOG t 0.993, sky_cast 0.008) and to beat the identity baseline. It does not beat DCP BRISQUE 21.97 and still needs human visual review (`runs/007/fig_fog_compare.png`). Run **005** remains the previously human-selected qualitative checkpoint; run **006** is retained as the identity-collapse example.
 
 ## What is in this repo
 
-- `RESEARCH_REPORT.md` - full write-up: architecture, baselines, all nine runs, failure taxonomy, conclusions, future directions.
+- `RESEARCH_REPORT.md` - full write-up: architecture, baselines, the original nine runs, failure taxonomy, conclusions, future directions.
 - `REASONING.md` - human visual verdict on figures 004/005/006 and the four-step checkpoint-audit hierarchy.
 - `BENCHMARK.md` - RTX 4060 measurements, architecture keyword, and published model-size/compute comparisons.
 - `artifacts/physdehaze_005_256.onnx` - ONNX graph for run 005 (float32 NCHW RGB, 1x3x256x256 input; outputs `restored`, `transmission`, `airlight`). Verified against PyTorch with max abs diff 2.32e-06.
 - `artifacts/export_info.json` - export metadata.
 - `artifacts/rtx4060_benchmark.json` - local RTX 4060 latency/FPS/VRAM measurements for run 005.
-- `code/config.py`, `code/model.py`, `code/losses.py`, `code/train.py` - editable source snapshot, currently reverted to the scaffold state.
+- `code/config.py`, `code/model.py`, `code/losses.py`, `code/train.py` - audit-fix source snapshot: experiment routing, per-image haze synthesis, identity calibration, spatial bias/gate flags, deterministic seeding, source snapshotting, per-epoch non-FOG monitoring, and `best_probe.pth`.
+- `PROJECT_CONTEXT.md` - copy-pasteable handoff with environment, contracts, baselines, run history, and engineering rules.
 - `results.tsv`, `CHANGES_LOG.md`, `baseline.json` - append-only experiment record and evaluation references.
+
+## Engineering fixes in run 007
+
+- Per-image beta and airlight sampling, 25% haze-free identity calibration, and a mixed warm/neutral airlight prior replace batch-constant synthetic haze.
+- The transformer MLP has an ONNX-safe 3x3 depthwise spatial bias; explicit model flags keep the run-005 checkpoint/ONNX shape reproducible, and `load_state_dict` maps the pre-rename `fc1`/`fc2` keys used by run 007.
+- Contradictory brightness/input-tint anchors are replaced by a neutral gray-world chroma guard; CUDA and DataLoader workers are seeded together.
+- Training snapshots `code/*.py` into each run, logs per-epoch non-FOG `t`, and saves `best_probe.pth`.
 
 Not included: the IDD-AW dataset, the clear BDD frames, the comparison figures, and the frozen harness (`common.py`, `prep.py`, `evaluate.py`, `run_exp.py`, `freeze.py`).
 
 ## Model
 
-Architecture keyword: **physics-constrained hybrid CNN–Transformer dehazing network**. `PhysDehazeNetV3` (0.38M parameters) uses a conv encoder, two transformer blocks at 64x64, a bilinear upsample with an encoder skip, and two bounded heads: `t = 0.1 + 0.9*sigmoid(.)` and `A = 0.5 + 0.5*sigmoid(.)`. Bounding both heads prevents the saturated `t = A = 1` identity collapse seen in earlier versions. The notebook-reported T4 figures were 16.3 ms latency, 61 FPS, 133 MB peak VRAM; they were not reproduced on a T4. A local RTX 4060 benchmark of run 005 measured 10.51 ms / 95.1 FPS / 86.7 MB peak VRAM at batch 1 in FP32, 10.60 ms / 94.4 FPS / 79.6 MB peak with FP16 autocast, and 234.8-246.7 FPS at batch 4-16 with 287-1118 MB peak. Analytic complexity is about 16.0G MACs (32.0G FLOPs) per 256x256 frame, dominated by the two 4096-token attention blocks. Jetson benchmarks have not been run.
+Architecture keyword: **physics-constrained hybrid CNN–Transformer dehazing network**. `PhysDehazeNetV3` (0.384M parameters with the new 3x3 depthwise spatial bias) uses a conv encoder, two transformer blocks at 64x64, a bilinear upsample with an encoder skip, and two bounded heads: `t = 0.1 + 0.9*sigmoid(.)` and `A = 0.5 + 0.5*sigmoid(.)`. `MODEL['spatial_bias']=False`, `MODEL['use_gate']=False`, `MODEL['soft_clamp']=False` reproduces the legacy run-005 shape for loading `runs/005/last.pth` and `artifacts/physdehaze_005_256.onnx`; the optional `use_gate=True` path is not enabled in run 007. Bounding both heads prevents the saturated `t = A = 1` identity collapse seen in earlier versions. The notebook-reported T4 figures were 16.3 ms latency, 61 FPS, 133 MB peak VRAM; they were not reproduced on a T4. A local RTX 4060 benchmark of run 005 measured 10.51 ms / 95.1 FPS / 86.7 MB peak VRAM at batch 1 in FP32, 10.60 ms / 94.4 FPS / 79.6 MB peak with FP16 autocast, and 234.8-246.7 FPS at batch 4-16 with 287-1118 MB peak. Analytic complexity is about 16.0G MACs (32.0G FLOPs) per 256x256 frame, dominated by the two 4096-token attention blocks. Jetson benchmarks have not been run.
 
 ## Edge deployment context
 
@@ -50,4 +58,4 @@ trtexec --onnx=physdehaze_005_256.onnx --fp16 --saveEngine=physdehaze.engine \
   --minShapes=hazy:1x3x256x256 --optShapes=hazy:1x3x256x256 --maxShapes=hazy:1x3x256x256
 ```
 
-`J` divides by `t >= 0.1`, so FP16 saturation is a real risk.
+`J` divides by `t >= 0.1`, so FP16 saturation is a real risk. Run 007 has not been exported to ONNX yet.
