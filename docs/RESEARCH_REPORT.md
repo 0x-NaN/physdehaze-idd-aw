@@ -187,7 +187,7 @@ This section supersedes the earlier "no run passed the guards" conclusion. `resu
 
 - What worked: Run 008's capped/slow-ramped synthetic regularizer plus full/half-resolution gradient anchor improved valid FOG BRISQUE from 28.157 to 25.4033 and probe SSIM from 0.7368 to 0.8306 while keeping luma_ratio and non-FOG median `t` inside the guard bands. Probe SSIM stayed around 0.83 through the 20-epoch ramp, so no post-ramp collapse was observed.
 - What did not: the `probe_psnr > 20.8` target was not met by Run 008 (19.115 last, 19.428 best). Runs 009 and 010 collapsed to identity on real FOG; Run 011 reached the FOG depth band but collapsed transmission on non-FOG weather. Three consecutive invalid runs triggered the loop stop rule. Run 012 fixed the silent label bug (`dcp_real` 0.175-0.210 and non-FOG t 0.989-0.997) and reduced per-weather FOG t to 0.795, but BRISQUE worsened from 25.4033 to 30.3537 and probe PSNR stayed below target, so it did not beat Run 008.
-- Code state: Run 007 remains the pushed baseline (`ecee573`). Live source and `code/*.py` were restored from `runs/008/code/` as the best valid source snapshot. No commit or push was made for Runs 008-012.
+- Code state: Run 007 remains the pushed baseline (`ecee573`). Live root source was restored from `runs/008/code/` as the best valid source snapshot. No commit or push was made for Runs 008-012.
 
 ## 11. Run 012 visual review and edge-export assessment (2026-11-28)
 

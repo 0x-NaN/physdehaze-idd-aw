@@ -5,3 +5,33 @@ runs/**/*.pth
 runs/**/*.pth.tmp
 runs/**/*.onnx
 *.engine
+
+# Local AI agent & OpenCode instructions (kept locally, hidden from GitHub)
+AGENTS.md
+OPENCODE_INSTRUCTIONS.txt
+opencode.json
+NOTES.md
+
+# Datasets & virtual environments
+data/
+.venv/
+venv/
+
+# Heavy model checkpoints & edge binaries
+runs/**/*.pth
+runs/**/*.pt
+*.pth
+*.pt
+*.onnx
+*.engine
+*.plan
+
+# Python & OS caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

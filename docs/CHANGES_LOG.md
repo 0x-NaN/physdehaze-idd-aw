@@ -189,3 +189,9 @@ Result of check: No. IDD-AW raw train has only FOG/LOWLIGHT/RAIN/SNOW; the organ
 - Kept the frozen harness, active entrypoints, results table, and config/instruction files at the repo root because `freeze.py` validates exact root paths.
 - Moved `fig_proxy.json` to `artifacts/` and updated `tools/export.py`, `tools/backup.cmd`, and `tools/setup_windows.cmd` to resolve paths from the repository root.
 - Updated `README.md`, `AGENTS.md`, `OPENCODE_INSTRUCTIONS.txt`, `PROJECT_CONTEXT.md`, `RESEARCH_REPORT.md`, and `WRITEUP.md` for the new layout. No experiment code or run records changed.
+
+### Public repository cleanup (2026-11-28)
+- Kept every root `.py` script, `baseline.json`, and `FROZEN.sha256` at the repo root; moving them would break `ROOT = Path(__file__).resolve().parent`, flat top-level imports, and `python freeze.py --check`.
+- Untracked `AGENTS.md`, `OPENCODE_INSTRUCTIONS.txt`, and `opencode.json` with `git rm --cached`; local copies remain for OpenCode and are ignored by the root `.gitignore`.
+- Ignored and untracked heavy binaries (`runs/**/*.pth`, `runs/**/*.pt`, `*.pth`, `*.pt`, `*.onnx`, `*.engine`, `*.plan`) while keeping local model files intact.
+- Verified the root `code/` files were byte-identical to the active root scripts and to `runs/008/code/`; removed the redundant root `code/` folder so the root scripts are the single source of truth. Per-run code snapshots under `runs/` remain.
