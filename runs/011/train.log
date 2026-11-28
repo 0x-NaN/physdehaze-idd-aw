@@ -1,0 +1,57 @@
+init from C:\Users\asmit\Desktop\HPC_Local\dehaze\runs\008\best_probe.pth
+frozen enc1
+train 011 [synth_real] | 3430 train | clear 1764 / 475 val | bs 16 | epochs 12 | dev cuda | FOG 32 / non-FOG 64
+Epoch 1/12 | 116s | lr 2.0e-05 | a 0.00 | loss 0.1357 | probe 17.77dB/0.798 | FOG t 0.863 | A 0.840 | J/I luma 0.87 | nf_t 0.920
+    parts: rec=0.065 edge=0.079 t_loss=0.049 tv=0.004 rng=0.001 phys=0.006 real_struct=0.120 t_cons=0.069 dcp_real=0.000
+Epoch 2/12 | 64s | lr 1.9e-05 | a 0.14 | loss 0.1224 | probe 16.67dB/0.775 | FOG t 0.841 | A 0.836 | J/I luma 0.91 | nf_t 0.893
+    parts: rec=0.062 edge=0.076 t_loss=0.046 tv=0.004 rng=0.001 phys=0.007 real_struct=0.114 t_cons=0.035 dcp_real=0.000
+Epoch 3/12 | 64s | lr 1.7e-05 | a 0.28 | loss 0.1185 | probe 16.64dB/0.773 | FOG t 0.820 | A 0.856 | J/I luma 0.91 | nf_t 0.887
+    parts: rec=0.060 edge=0.073 t_loss=0.039 tv=0.004 rng=0.001 phys=0.007 real_struct=0.117 t_cons=0.026 dcp_real=0.000
+Epoch 4/12 | 64s | lr 1.5e-05 | a 0.42 | loss 0.1171 | probe 16.67dB/0.786 | FOG t 0.822 | A 0.867 | J/I luma 0.91 | nf_t 0.887
+    parts: rec=0.059 edge=0.072 t_loss=0.038 tv=0.004 rng=0.001 phys=0.007 real_struct=0.117 t_cons=0.022 dcp_real=0.000
+Epoch 5/12 | 64s | lr 1.3e-05 | a 0.56 | loss 0.1166 | probe 16.45dB/0.790 | FOG t 0.824 | A 0.877 | J/I luma 0.91 | nf_t 0.887
+    parts: rec=0.058 edge=0.071 t_loss=0.037 tv=0.004 rng=0.001 phys=0.006 real_struct=0.116 t_cons=0.019 dcp_real=0.000
+Epoch 6/12 | 64s | lr 1.0e-05 | a 0.70 | loss 0.1188 | probe 16.69dB/0.797 | FOG t 0.825 | A 0.885 | J/I luma 0.91 | nf_t 0.887
+    parts: rec=0.059 edge=0.072 t_loss=0.036 tv=0.004 rng=0.001 phys=0.006 real_struct=0.112 t_cons=0.018 dcp_real=0.000
+Epoch 7/12 | 64s | lr 7.4e-06 | a 0.70 | loss 0.1172 | probe 16.85dB/0.802 | FOG t 0.827 | A 0.892 | J/I luma 0.91 | nf_t 0.888
+    parts: rec=0.057 edge=0.071 t_loss=0.035 tv=0.004 rng=0.001 phys=0.006 real_struct=0.118 t_cons=0.017 dcp_real=0.000
+Epoch 8/12 | 64s | lr 5.0e-06 | a 0.70 | loss 0.1174 | probe 16.75dB/0.799 | FOG t 0.828 | A 0.893 | J/I luma 0.91 | nf_t 0.888
+    parts: rec=0.057 edge=0.070 t_loss=0.035 tv=0.003 rng=0.001 phys=0.006 real_struct=0.118 t_cons=0.016 dcp_real=0.000
+Epoch 9/12 | 64s | lr 2.9e-06 | a 0.70 | loss 0.1186 | probe 16.81dB/0.798 | FOG t 0.829 | A 0.896 | J/I luma 0.91 | nf_t 0.888
+    parts: rec=0.057 edge=0.071 t_loss=0.035 tv=0.004 rng=0.001 phys=0.006 real_struct=0.116 t_cons=0.016 dcp_real=0.000
+Epoch 10/12 | 64s | lr 1.3e-06 | a 0.70 | loss 0.1212 | probe 16.90dB/0.801 | FOG t 0.829 | A 0.897 | J/I luma 0.91 | nf_t 0.888
+    parts: rec=0.058 edge=0.072 t_loss=0.035 tv=0.003 rng=0.001 phys=0.006 real_struct=0.116 t_cons=0.015 dcp_real=0.000
+Epoch 11/12 | 64s | lr 3.4e-07 | a 0.70 | loss 0.1240 | probe 16.90dB/0.802 | FOG t 0.830 | A 0.897 | J/I luma 0.91 | nf_t 0.888
+    parts: rec=0.059 edge=0.073 t_loss=0.035 tv=0.004 rng=0.001 phys=0.006 real_struct=0.118 t_cons=0.015 dcp_real=0.000
+Epoch 12/12 | 64s | lr 0.0e+00 | a 0.70 | loss 0.1222 | probe 16.88dB/0.802 | FOG t 0.830 | A 0.897 | J/I luma 0.91 | nf_t 0.888
+    parts: rec=0.057 edge=0.071 t_loss=0.035 tv=0.003 rng=0.001 phys=0.006 real_struct=0.117 t_cons=0.015 dcp_real=0.000
+done: C:\Users\asmit\Desktop\HPC_Local\dehaze\runs\011\last.pth
+{
+ "fog": {
+  "niqe": 13.5114,
+  "brisque": 32.2806,
+  "rms_contrast": 0.3661,
+  "luma_ratio": 0.9102,
+  "sky_cast": 0.0108
+ },
+ "fog_t": 0.832,
+ "per_weather_t": {
+  "SNOW": 0.887,
+  "LOWLIGHT": 0.864,
+  "FOG": 0.812,
+  "RAIN": 0.863
+ },
+ "probe": [
+  16.882,
+  0.8019
+ ],
+ "verdict": {
+  "valid": false,
+  "reasons": [
+   "non-fog t median 0.863 < 0.9 (fires on rain/snow/lowlight)"
+  ],
+  "beats_identity": true,
+  "beats_dcp": false,
+  "score_brisque": 32.2806
+ }
+}

@@ -1,0 +1,42 @@
+{
+  "fog": {
+    "niqe": 13.8308,
+    "brisque": 34.3469,
+    "rms_contrast": 0.3308,
+    "luma_ratio": 0.9971,
+    "sky_cast": 0.0002
+  },
+  "fog_t": 0.999,
+  "per_weather_t": {
+    "SNOW": 0.999,
+    "LOWLIGHT": 0.999,
+    "FOG": 0.999,
+    "RAIN": 0.999
+  },
+  "probe_psnr": 15.871,
+  "probe_ssim": 0.7238,
+  "baseline_identity": {
+    "niqe": 14.0129,
+    "brisque": 34.045,
+    "rms_contrast": 0.3294,
+    "luma_ratio": 1.0,
+    "sky_cast": 0.0
+  },
+  "baseline_dcp": {
+    "niqe": 9.7995,
+    "brisque": 21.9719,
+    "rms_contrast": 0.3531,
+    "luma_ratio": 0.7333,
+    "sky_cast": 0.142
+  },
+  "baseline_probe": {
+    "identity": [
+      9.118,
+      0.5057
+    ],
+    "dcp": [
+      19.596,
+      0.8558
+    ]
+  }
+}

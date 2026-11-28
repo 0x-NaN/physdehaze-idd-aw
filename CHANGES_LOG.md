@@ -177,3 +177,9 @@ Result of check: No. IDD-AW raw train has only FOG/LOWLIGHT/RAIN/SNOW; the organ
 - Checkpoint rationale: `runs/012/last.pth` (Epoch 15) is designated the primary ONNX/TensorRT candidate over `best_probe.pth` (Epoch 3): real-domain `fog_t` 0.8340 vs 0.8571 and `t_cons` 0.0473 vs 0.0590 for a 0.22 dB synthetic probe trade-off.
 - Export guardrails: static input shapes for the 64x64 bottleneck, inference-only RGB `forward(I)` graph, FP32 airlight/scattering inversion, and PyTorch/ONNX/TensorRT parity on a 50-frame IDD-AW slice before rollout. No export or TensorRT benchmark has been run yet.
 - New limitations logged: post-Epoch-9 `dcp_real` rebound (0.1753 -> 0.1947), subtle t banding, synthetic-to-real metric inversion, conservative horizon haze, training-time RGB-NIR calibration sensitivity, and missing FADE/detection-mAP/TensorRT benchmarks.
+
+### Documentation consistency pass and GitHub sync (2026-11-28)
+- Marked `WRITEUP.md` as a historical Runs 001-006 draft and pointed current review/deployment status to `RESEARCH_REPORT.md` sections 10-11.
+- Updated `PROJECT_CONTEXT.md` with the active repo/data paths, Run 008 live source snapshot, valid Runs 007/008/012, completed Run 012 review, and pending Run 012 parity benchmarks.
+- Scoped stale `RESEARCH_REPORT.md` conclusions to the original runs and corrected `human_review` wording: Run 012 is `reviewed`, other rows remain pending.
+- Added untracked harness scripts, config files, and run metadata/figures/code snapshots to the repository while keeping `.pth`, `.onnx`, `.engine`, data, and caches ignored.

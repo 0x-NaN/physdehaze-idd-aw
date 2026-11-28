@@ -1,0 +1,104 @@
+OPENCODE INSTRUCTIONS - IDD-AW DEHAZING EXPERIMENT LOOP
+=======================================================
+Windows cmd. Work only inside this folder. These instructions override AGENTS.md on any conflict.
+
+WHAT WE ARE DOING
+Training PhysDehazeNet (predicts transmission t and airlight A, then J = (I - A(1-t)) / t) to remove real fog
+from IDD-AW RGB frames. NIR images are used only as an auxiliary signal. There is NO ground truth for real fog,
+so every proxy metric can be gamed. Your job is to find changes that genuinely help real fog frames, not to
+raise a number.
+
+STEP 0 - READ BEFORE ANYTHING ELSE (every session)
+  1. CHANGES_LOG.md   (history of what broke before - do not repeat old mistakes)
+  2. results.tsv      (every run so far; empty or header-only means no runs yet)
+  3. The newest runs\<id>\train.log and runs\<id>\verdict.json, if they exist
+  4. config.py, losses.py, model.py, train.py  (current state)
+
+STEP 1 - SANITY CHECK (once per session)
+  a) .venv\Scripts\activate
+  b) python check.py                 must print CHECK OK
+  c) If it says "data ... MISSING": STOP and tell the human to run  python prep.py --raw <IDDAW folder>
+  d) If baseline.json or FROZEN.sha256 is missing: STOP and tell the human. Do not create them.
+  e) python freeze.py --check        must print "frozen files intact"
+  f) Once per machine, before the first experiment:  python check.py --mem
+     Use the recommended bs for CFG["bs"] in config.py. If the recommendation is below 16, change it and write
+     "bs 16 -> N: check.py --mem recommended N" in CHANGES_LOG.md.
+
+FIRST REAL RUN - THE HUMAN STARTS IT, NOT THE AGENT
+  python run_exp.py "base: hpc-idd_ef1a27 params on RTX 4060" --epochs 25 --wall-minutes 240
+  Reason: epoch time and VRAM on this laptop are unknown, and the first run decides bs.
+  The agent starts the loop only after that run has a RESULT block. If the status is "timeout", the human raises
+  --wall-minutes. Nobody edits run_exp.py to change the limit.
+
+BASELINE (locked in baseline.json, read-only, do not change)
+  Real fog, 154 val frames (lower NIQE and BRISQUE = better):
+    identity (no processing):   NIQE 14.01   BRISQUE 34.05   (luma_ratio 1.00)
+    classical dark channel:     NIQE  9.80   BRISQUE 21.97   (luma_ratio ~0.4-0.6, sky saturates)
+  Synthetic probe (vs NIR, PSNR/SSIM): identity 9.12 / 0.506, classical DCP 19.60 / 0.856
+  A run counts as an improvement only if it is VALID and has lower BRISQUE than every earlier VALID run.
+
+CURRENT CONFIG (config.py = hpc-idd_ef1a27 notebook cell 4, untested on hardware until the first run)
+  epochs 25, ramp 5, bs 16 (or check.py recommendation), lr 2e-4, wd 1e-2, EMA 0.99
+  lam_struct 2.0, lam_dcp 0.5 (hinge at 0.15), lam_anchor 0.2, lam_color 1.0, lam_cons 1.0, lam_tv_t 1e-2
+  early-stop guards from epoch 7
+
+FILES
+  EDITABLE: config.py, losses.py, model.py, train.py
+  FROZEN (never edit; run_exp.py aborts if they change): common.py, prep.py, evaluate.py, run_exp.py,
+            freeze.py, baseline.json, FROZEN.sha256
+  NEVER DELETE: runs\, results.tsv, CHANGES_LOG.md, data\
+  Model contract: model.build() returns a module; forward(I) returns (J, t, A, t_logits, A_logits).
+  Keep it ONNX-exportable (no custom ops).
+
+THE LOOP (max 8 experiments per session unless the human says otherwise)
+  1. Write a one-line hypothesis from EVIDENCE: cite the train.log numbers or results.tsv row that motivates it.
+  2. Change ONE idea. Edit only the editable files.
+  3. python check.py                       must print CHECK OK
+  4. python run_exp.py "<hypothesis>"      (add --smoke --bs 2 first if you changed train.py or model.py)
+  5. Read the RESULT block and ADVICE line.
+  6. Decide:
+       KEEP   -> git add -A
+                 git commit -m "exp <id>: <hypothesis> -> <result>"
+       REVERT -> git checkout -- config.py model.py losses.py train.py
+                 git add results.tsv
+                 git commit -m "exp <id>: reverted"
+  7. Append an entry to CHANGES_LOG.md (format below). Copy numbers from results.tsv, do not estimate.
+  8. Go to 1, or stop.
+
+  A run is INVALID if any guard fails (verdict.json "reasons"). Invalid runs never count, even if
+  NIQE/BRISQUE beat the baseline. Dark-channel-style over-saturation scores well on NIQE/BRISQUE.
+
+STOP AND REPORT TO THE HUMAN (do not try to fix these yourself) IF:
+  - 3 runs in a row crash or are invalid
+  - run_exp.py says a frozen file changed or FROZEN.sha256 is missing
+  - out-of-memory happens twice after halving bs
+  - a run reports NaN or status "nan"
+  - 8 experiments are done
+  - a run hits its 90-minute wall limit (status "timeout")
+
+NEVER
+  - Edit thresholds, metrics, data splits, baseline.json, or any frozen file to make a run pass.
+  - Set human_review in results.tsv. It stays "pending" until the human views the figure.
+  - Claim an improvement from numbers alone. Say "needs visual check".
+  - pip install anything, or run long jobs in the background.
+  - Train, evaluate, or run check.py on CPU. train.py and check.py refuse CPU on purpose. Do not work around it.
+  - Run the .ipynb files. They are for the human.
+  - Use git push, git reset, or delete files.
+  - Start --full (60 epochs) runs. Only the human starts those, after a valid short run.
+
+ISSUES TO WATCH (from earlier notebook versions - see CHANGES_LOG.md for detail)
+  - Over-dark output (J/I luma < 0.45) and red or magenta skies
+  - Identity output (FOG t median > 0.97): the model learned nothing from real fog
+  - t fires on rain, snow or low light (non-fog t median < 0.9): haze detector is too broad
+  - Loss falling while images get worse: the loss is being gamed, not improved
+
+CHANGES_LOG.md ENTRY FORMAT (append only, never rewrite old entries)
+  ### <id> - <hypothesis>  (<YYYY-MM-DD>)
+  - Result: valid=<T/F>, fog_brisque=<x>, fog_niqe=<x>, luma_ratio=<x>, fog_t=<x>, sky_cast=<x>
+  - Issue: <what went wrong or what did not improve; "none" if none>
+  - Decision: KEEP | REVERT | STOP - <one line why>
+
+END OF SESSION REPORT (in chat, not a file)
+  Table: id | hypothesis | valid | BRISQUE | NIQE | decision
+  Then one line: "Human to check: runs\<best valid id>\fig_fog_compare.png"
+  Then one line: the next idea you would try, and why.

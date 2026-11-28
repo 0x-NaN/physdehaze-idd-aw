@@ -1,0 +1,9 @@
+{
+  "valid": false,
+  "reasons": [
+    "FOG t median 0.982 outside [0.5,0.9]"
+  ],
+  "beats_identity": true,
+  "beats_dcp": false,
+  "score_brisque": 33.6592
+}

@@ -1,0 +1,20 @@
+{
+  "004": {
+    "mean_abs_J_minus_I": 0.1215,
+    "luma_ratio": 0.8197,
+    "rms_contrast_ratio": 1.2471,
+    "fog_t_median": 0.5003
+  },
+  "005": {
+    "mean_abs_J_minus_I": 0.1228,
+    "luma_ratio": 0.8283,
+    "rms_contrast_ratio": 1.2412,
+    "fog_t_median": 0.4837
+  },
+  "006": {
+    "mean_abs_J_minus_I": 0.0018,
+    "luma_ratio": 0.997,
+    "rms_contrast_ratio": 1.005,
+    "fog_t_median": 0.9993
+  }
+}

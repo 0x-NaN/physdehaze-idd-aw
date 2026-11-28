@@ -1,0 +1,35 @@
+init from C:\Users\asmit\Desktop\HPC_Local\dehaze\runs\011\last.pth
+frozen enc1
+train smoke [synth_real] | 64 train | clear 64 / 16 val | bs 2 | epochs 2 | dev cuda | FOG 16 / non-FOG 0
+Epoch 1/2 | 21s | lr 1.0e-05 | a 0.00 | loss 0.1749 | probe 18.54dB/0.893 | FOG t 0.860 | A 0.888 | J/I luma 0.92
+    parts: rec=0.080 edge=0.093 t_loss=0.038 tv=0.004 rng=0.001 phys=0.004 real_struct=0.118 t_cons=0.112 dcp_real=0.050
+Epoch 2/2 | 2s | lr 0.0e+00 | a 0.14 | loss 0.1560 | probe 18.81dB/0.901 | FOG t 0.877 | A 0.884 | J/I luma 0.93
+    parts: rec=0.071 edge=0.077 t_loss=0.034 tv=0.004 rng=0.000 phys=0.002 real_struct=0.114 t_cons=0.100 dcp_real=0.099
+done: C:\Users\asmit\Desktop\HPC_Local\dehaze\runs\smoke\last.pth
+{
+ "fog": {
+  "niqe": 13.4635,
+  "brisque": 32.2368,
+  "rms_contrast": 0.3553,
+  "luma_ratio": 0.935,
+  "sky_cast": 0.0047
+ },
+ "fog_t": 0.863,
+ "per_weather_t": {
+  "SNOW": 0.937,
+  "LOWLIGHT": 0.92,
+  "FOG": 0.848,
+  "RAIN": 0.916
+ },
+ "probe": [
+  17.394,
+  0.8185
+ ],
+ "verdict": {
+  "valid": true,
+  "reasons": [],
+  "beats_identity": true,
+  "beats_dcp": false,
+  "score_brisque": 32.2368
+ }
+}

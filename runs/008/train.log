@@ -1,0 +1,79 @@
+train 008 [synth_bdd] | 3430 train | clear 1764 / 475 val | bs 16 | epochs 25 | dev cuda | FOG 32 / non-FOG 64
+Epoch 1/25 | 182s | lr 2.0e-04 | a 0.00 | loss 0.2326 | probe 13.25dB/0.660 | FOG t 0.737 | A 0.803 | J/I luma 0.92 | nf_t 0.962
+    parts: rec=0.140 edge=0.154 t_loss=0.144 tv=0.003 rng=0.004
+Epoch 2/25 | 78s | lr 2.0e-04 | a 0.14 | loss 0.1859 | probe 13.11dB/0.680 | FOG t 0.769 | A 0.770 | J/I luma 0.92 | nf_t 0.986
+    parts: rec=0.110 edge=0.120 t_loss=0.088 tv=0.004 rng=0.002
+Epoch 3/25 | 77s | lr 1.9e-04 | a 0.28 | loss 0.1766 | probe 15.04dB/0.741 | FOG t 0.759 | A 0.801 | J/I luma 0.86 | nf_t 0.986
+    parts: rec=0.103 edge=0.111 t_loss=0.074 tv=0.004 rng=0.003
+Epoch 4/25 | 77s | lr 1.9e-04 | a 0.42 | loss 0.1603 | probe 17.05dB/0.783 | FOG t 0.755 | A 0.818 | J/I luma 0.83 | nf_t 0.986
+    parts: rec=0.091 edge=0.102 t_loss=0.061 tv=0.004 rng=0.002
+Epoch 5/25 | 77s | lr 1.8e-04 | a 0.56 | loss 0.1541 | probe 17.49dB/0.790 | FOG t 0.756 | A 0.820 | J/I luma 0.83 | nf_t 0.986
+    parts: rec=0.086 edge=0.096 t_loss=0.055 tv=0.003 rng=0.002
+Epoch 6/25 | 77s | lr 1.7e-04 | a 0.70 | loss 0.1493 | probe 17.32dB/0.788 | FOG t 0.780 | A 0.832 | J/I luma 0.83 | nf_t 0.986
+    parts: rec=0.082 edge=0.093 t_loss=0.052 tv=0.003 rng=0.002
+Epoch 7/25 | 77s | lr 1.6e-04 | a 0.70 | loss 0.1460 | probe 17.97dB/0.808 | FOG t 0.826 | A 0.839 | J/I luma 0.84 | nf_t 0.987
+    parts: rec=0.080 edge=0.090 t_loss=0.048 tv=0.003 rng=0.002
+Epoch 8/25 | 78s | lr 1.5e-04 | a 0.70 | loss 0.1394 | probe 17.74dB/0.812 | FOG t 0.824 | A 0.849 | J/I luma 0.84 | nf_t 0.987
+    parts: rec=0.075 edge=0.085 t_loss=0.044 tv=0.003 rng=0.001
+Epoch 9/25 | 72s | lr 1.4e-04 | a 0.70 | loss 0.1347 | probe 17.81dB/0.813 | FOG t 0.826 | A 0.849 | J/I luma 0.83 | nf_t 0.987
+    parts: rec=0.071 edge=0.081 t_loss=0.040 tv=0.003 rng=0.001
+Epoch 10/25 | 74s | lr 1.3e-04 | a 0.70 | loss 0.1345 | probe 18.44dB/0.819 | FOG t 0.826 | A 0.852 | J/I luma 0.84 | nf_t 0.987
+    parts: rec=0.071 edge=0.080 t_loss=0.039 tv=0.003 rng=0.001
+Epoch 11/25 | 77s | lr 1.2e-04 | a 0.70 | loss 0.1347 | probe 18.61dB/0.827 | FOG t 0.820 | A 0.861 | J/I luma 0.83 | nf_t 0.987
+    parts: rec=0.070 edge=0.079 t_loss=0.038 tv=0.003 rng=0.001
+Epoch 12/25 | 78s | lr 1.1e-04 | a 0.70 | loss 0.1286 | probe 19.11dB/0.821 | FOG t 0.819 | A 0.858 | J/I luma 0.82 | nf_t 0.988
+    parts: rec=0.066 edge=0.075 t_loss=0.036 tv=0.003 rng=0.001
+Epoch 13/25 | 78s | lr 9.4e-05 | a 0.70 | loss 0.1277 | probe 19.22dB/0.834 | FOG t 0.867 | A 0.840 | J/I luma 0.85 | nf_t 0.989
+    parts: rec=0.064 edge=0.074 t_loss=0.035 tv=0.003 rng=0.001
+Epoch 14/25 | 77s | lr 8.1e-05 | a 0.70 | loss 0.1287 | probe 18.97dB/0.827 | FOG t 0.860 | A 0.841 | J/I luma 0.85 | nf_t 0.988
+    parts: rec=0.065 edge=0.074 t_loss=0.035 tv=0.003 rng=0.001
+Epoch 15/25 | 78s | lr 6.9e-05 | a 0.70 | loss 0.1287 | probe 19.43dB/0.834 | FOG t 0.840 | A 0.850 | J/I luma 0.83 | nf_t 0.988
+    parts: rec=0.064 edge=0.074 t_loss=0.034 tv=0.003 rng=0.001
+Epoch 16/25 | 78s | lr 5.7e-05 | a 0.70 | loss 0.1245 | probe 19.12dB/0.812 | FOG t 0.861 | A 0.847 | J/I luma 0.83 | nf_t 0.989
+    parts: rec=0.060 edge=0.071 t_loss=0.033 tv=0.003 rng=0.001
+Epoch 17/25 | 78s | lr 4.6e-05 | a 0.70 | loss 0.1266 | probe 19.28dB/0.823 | FOG t 0.833 | A 0.860 | J/I luma 0.81 | nf_t 0.989
+    parts: rec=0.060 edge=0.071 t_loss=0.033 tv=0.003 rng=0.001
+Epoch 18/25 | 78s | lr 3.6e-05 | a 0.70 | loss 0.1266 | probe 19.36dB/0.835 | FOG t 0.886 | A 0.847 | J/I luma 0.84 | nf_t 0.990
+    parts: rec=0.060 edge=0.071 t_loss=0.032 tv=0.003 rng=0.001
+Epoch 19/25 | 77s | lr 2.7e-05 | a 0.70 | loss 0.1266 | probe 19.37dB/0.830 | FOG t 0.885 | A 0.848 | J/I luma 0.83 | nf_t 0.990
+    parts: rec=0.059 edge=0.071 t_loss=0.032 tv=0.003 rng=0.001
+Epoch 20/25 | 78s | lr 1.9e-05 | a 0.70 | loss 0.1255 | probe 19.42dB/0.823 | FOG t 0.877 | A 0.853 | J/I luma 0.83 | nf_t 0.990
+    parts: rec=0.058 edge=0.070 t_loss=0.031 tv=0.003 rng=0.000
+Epoch 21/25 | 78s | lr 1.2e-05 | a 0.70 | loss 0.1227 | probe 19.32dB/0.832 | FOG t 0.881 | A 0.850 | J/I luma 0.83 | nf_t 0.991
+    parts: rec=0.056 edge=0.069 t_loss=0.031 tv=0.003 rng=0.000
+Epoch 22/25 | 77s | lr 7.0e-06 | a 0.70 | loss 0.1231 | probe 19.09dB/0.824 | FOG t 0.882 | A 0.851 | J/I luma 0.83 | nf_t 0.991
+    parts: rec=0.056 edge=0.069 t_loss=0.031 tv=0.003 rng=0.000
+Epoch 23/25 | 77s | lr 3.1e-06 | a 0.70 | loss 0.1223 | probe 19.17dB/0.828 | FOG t 0.880 | A 0.853 | J/I luma 0.82 | nf_t 0.991
+    parts: rec=0.056 edge=0.069 t_loss=0.031 tv=0.003 rng=0.000
+Epoch 24/25 | 77s | lr 7.9e-07 | a 0.70 | loss 0.1211 | probe 19.19dB/0.834 | FOG t 0.884 | A 0.851 | J/I luma 0.83 | nf_t 0.991
+    parts: rec=0.055 edge=0.069 t_loss=0.030 tv=0.003 rng=0.000
+Epoch 25/25 | 77s | lr 0.0e+00 | a 0.70 | loss 0.1193 | probe 19.12dB/0.831 | FOG t 0.883 | A 0.851 | J/I luma 0.83 | nf_t 0.991
+    parts: rec=0.054 edge=0.067 t_loss=0.030 tv=0.003 rng=0.000
+done: C:\Users\asmit\Desktop\HPC_Local\dehaze\runs\008\last.pth
+{
+ "fog": {
+  "niqe": 10.8257,
+  "brisque": 25.4033,
+  "rms_contrast": 0.3577,
+  "luma_ratio": 0.8632,
+  "sky_cast": 0.0338
+ },
+ "fog_t": 0.895,
+ "per_weather_t": {
+  "SNOW": 0.992,
+  "LOWLIGHT": 0.991,
+  "FOG": 0.773,
+  "RAIN": 0.99
+ },
+ "probe": [
+  19.115,
+  0.8306
+ ],
+ "verdict": {
+  "valid": true,
+  "reasons": [],
+  "beats_identity": true,
+  "beats_dcp": false,
+  "score_brisque": 25.4033
+ }
+}

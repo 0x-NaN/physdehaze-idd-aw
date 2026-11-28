@@ -1,0 +1,48 @@
+init from C:\Users\asmit\Desktop\HPC_Local\dehaze\runs\008\best_probe.pth
+frozen enc1
+train 009 [synth_real] | 3430 train | clear 1764 / 475 val | bs 16 | epochs 12 | dev cuda | FOG 32 / non-FOG 64
+Epoch 1/12 | 185s | lr 2.0e-05 | a 0.00 | loss 0.1483 | probe 18.04dB/0.820 | FOG t 0.976 | A 0.832 | J/I luma 0.91 | nf_t 0.989
+    parts: rec=0.060 edge=0.073 t_loss=0.034 tv=0.003 rng=0.000 phys=0.001 real_struct=0.113 t_cons=0.111
+Epoch 2/12 | 72s | lr 1.9e-05 | a 0.14 | loss 0.1420 | probe 16.87dB/0.783 | FOG t 0.988 | A 0.800 | J/I luma 0.97 | nf_t 0.991
+    parts: rec=0.058 edge=0.071 t_loss=0.035 tv=0.003 rng=0.000 phys=0.001 real_struct=0.106 t_cons=0.086
+Epoch 3/12 | 73s | lr 1.7e-05 | a 0.28 | loss 0.1426 | probe 17.33dB/0.786 | FOG t 0.990 | A 0.797 | J/I luma 0.98 | nf_t 0.992
+    parts: rec=0.058 edge=0.070 t_loss=0.033 tv=0.003 rng=0.000 phys=0.001 real_struct=0.108 t_cons=0.081
+Epoch 4/12 | 72s | lr 1.5e-05 | a 0.42 | loss 0.1426 | probe 17.70dB/0.794 | FOG t 0.992 | A 0.792 | J/I luma 0.99 | nf_t 0.992
+    parts: rec=0.057 edge=0.070 t_loss=0.034 tv=0.003 rng=0.001 phys=0.000 real_struct=0.107 t_cons=0.081
+Epoch 5/12 | 65s | lr 1.3e-05 | a 0.56 | loss 0.1428 | probe 17.73dB/0.802 | FOG t 0.993 | A 0.794 | J/I luma 0.99 | nf_t 0.993
+    parts: rec=0.057 edge=0.070 t_loss=0.033 tv=0.003 rng=0.000 phys=0.000 real_struct=0.106 t_cons=0.080
+Epoch 6/12 | 63s | lr 1.0e-05 | a 0.70 | loss 0.1445 | probe 17.98dB/0.805 | FOG t 0.993 | A 0.802 | J/I luma 0.99 | nf_t 0.993
+    parts: rec=0.058 edge=0.070 t_loss=0.033 tv=0.003 rng=0.000 phys=0.000 real_struct=0.103 t_cons=0.080
+Epoch 7/12 | 63s | lr 7.4e-06 | a 0.70 | loss 0.1447 | probe 18.18dB/0.811 | FOG t 0.994 | A 0.804 | J/I luma 0.99 | nf_t 0.994
+    parts: rec=0.056 edge=0.070 t_loss=0.032 tv=0.003 rng=0.000 phys=0.000 real_struct=0.108 t_cons=0.081
+STOP: identity (FOG t > 0.97)
+done: C:\Users\asmit\Desktop\HPC_Local\dehaze\runs\009\last.pth
+{
+ "fog": {
+  "niqe": 13.7804,
+  "brisque": 33.5504,
+  "rms_contrast": 0.3323,
+  "luma_ratio": 0.9906,
+  "sky_cast": 0.0004
+ },
+ "fog_t": 0.994,
+ "per_weather_t": {
+  "SNOW": 0.993,
+  "LOWLIGHT": 0.991,
+  "FOG": 0.994,
+  "RAIN": 0.995
+ },
+ "probe": [
+  18.183,
+  0.8114
+ ],
+ "verdict": {
+  "valid": false,
+  "reasons": [
+   "FOG t median 0.994 outside [0.5,0.9]"
+  ],
+  "beats_identity": true,
+  "beats_dcp": false,
+  "score_brisque": 33.5504
+ }
+}

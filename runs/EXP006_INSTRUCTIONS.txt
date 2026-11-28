@@ -1,0 +1,72 @@
+# EXP 006: Non-fog negative-example penalty
+# Read this file, then follow it. If anything contradicts OPENCODE_INSTRUCTIONS.txt, that file wins.
+
+## What changed (3 files only; all others are unchanged)
+train.py:
+  - NonFogDataset class: loads RAIN/SNOW/LOWLIGHT hazy frames from train/hazy/
+  - nf_loader and nf_cycle built after the main dataloader
+  - In the batch loop: draws one non-fog batch per step, runs it through the model,
+    adds penalty = lam_tneg * ReLU(0.95 - t_nf).mean() to the total loss
+  - t_neg logged in parts each epoch
+  - Smoke mode: nf_ds truncated to 8 frames max
+
+config.py:
+  - lam_tneg = 0.5  (penalty weight for non-fog t < 0.95)
+  - fog_A_r, fog_A_g, fog_A_b = warm/pink A range matching IDD-AW real fog colour
+
+losses.py:
+  - A_gt now drawn from CFG's fog_A_r/g/b ranges instead of uniform (0.7, 1.0)
+  - Falls back to (0.7, 1.0) if key absent
+
+## Why this change
+Runs 004 and 005: BRISQUE below identity for the first time (33.41), but
+non-fog t was 0.657 — the model was dehazing rain/snow/lowlight frames it should leave alone.
+This penalty directly teaches it: on non-fog weather, keep t near 1.
+
+## Run order
+1. python check.py        — must print CHECK OK
+2. python freeze.py --check   — must print "frozen files intact"
+   (freeze lock is from the previous run; frozen files are unchanged here)
+3. python run_exp.py "smoke: non-fog negative penalty" --smoke --bs 2
+   - Check the parts: line. It must show t_neg as a finite value.
+   - If t_neg is missing or NaN, stop and report.
+4. python run_exp.py "exp006: non-fog negative penalty, warm A" --epochs 25 --wall-minutes 300
+
+## What to watch per epoch
+- t_neg: should start > 0 and fall toward 0 as the model learns not to dehaze non-fog. If it
+  stays at 0 from epoch 1, NonFogDataset found no RAIN/SNOW/LOWLIGHT files (check the data path).
+- FOG t (per-weather): should be 0.5 - 0.9 (model dehazes fog)
+- non-fog t: should rise above 0.9 (model learns to leave rain/snow/lowlight alone)
+- J/I luma: should be 0.6 - 1.05 (not over-dark)
+
+## Stop conditions
+- If t_neg = 0.000 every epoch: NonFogDataset is empty. Check runs/006/train.log for
+  "NonFogDataset" and report. Do not raise lam_tneg to compensate.
+- If non-fog t is still < 0.9 after epoch 10 and t_neg > 0: raise lam_tneg to 1.0 in config.py
+  and re-run from resume. That is the only config change allowed for this direction.
+- Standard stop rules still apply: 3 consecutive invalid runs (reset counter after direction
+  change — this is exp 001 of the new sub-series), freeze tamper, OOM.
+
+## Expected outcome
+If the penalty binds:
+  - non-fog t median rises above 0.9 (removes the guard failure)
+  - FOG t stays below 0.9 (still dehazes fog)
+  - BRISQUE stays near or below run 005 (33.41)
+  - Valid = True for the first time
+
+BRISQUE must be below identity (34.05) to beat_identity, and below DCP (21.97) to beats_dcp.
+Run 005 was at 33.41, so the first gate (beats_identity) is close. DCP is a harder target.
+
+## After the run
+- If valid=True: KEEP. git add -A, git commit -m "exp006: non-fog penalty -> first valid run"
+- If valid=False: read verdict.json reasons. If the only failure is a borderline fog_t
+  (e.g. 0.498), that is measurement noise from the 32-frame monitor vs the 154-frame eval.
+  Report the discrepancy and ask the human before reverting.
+- Open runs/006/fig_fog_compare.png and confirm: (a) fog frames show visible haze reduction,
+  (b) no magenta/orange sky, (c) DCP row still has sky artifacts (confirms the guard is working).
+  human_review = pending until the human confirms (a) and (b).
+
+## Run counter
+This is experiment 006 (new direction: supervised + negative examples).
+The stop-rule counter reset after the direction change to supervised (exp 004).
+Runs 004, 005, 006: 3 runs in this sub-series. If 006 is also invalid, stop and report.

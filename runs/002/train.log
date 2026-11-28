@@ -1,0 +1,81 @@
+train 002 | 3430 train / 475 val | bs 16 | epochs 25 | dev cuda | FOG monitor frames 32
+Epoch 1/25 | 221s | lr 2.0e-04 | a 0.00 | loss 0.3108 | probe 18.97dB/0.338 | FOG t 0.379 | A 0.945 | J/I luma 0.64
+    parts: warm=0.311 struct=0.109 dcp=0.112 anchor=0.203 color=0.234 cons=0.236 weather=0.409
+Epoch 2/25 | 177s | lr 2.0e-04 | a 0.14 | loss 0.3209 | probe 17.18dB/0.418 | FOG t 0.532 | A 0.973 | J/I luma 0.74
+    parts: warm=0.251 struct=0.122 dcp=0.139 anchor=0.080 color=0.061 cons=0.222 weather=0.165
+Epoch 3/25 | 176s | lr 1.9e-04 | a 0.28 | loss 0.3570 | probe 17.72dB/0.552 | FOG t 0.953 | A 0.909 | J/I luma 0.94
+    parts: warm=0.260 struct=0.110 dcp=0.182 anchor=0.016 color=0.005 cons=0.230 weather=0.068
+Epoch 4/25 | 176s | lr 1.9e-04 | a 0.42 | loss 0.3692 | probe 19.82dB/0.723 | FOG t 0.974 | A 0.836 | J/I luma 0.97
+    parts: warm=0.234 struct=0.108 dcp=0.183 anchor=0.013 color=0.005 cons=0.197 weather=0.052
+Epoch 5/25 | 177s | lr 1.8e-04 | a 0.56 | loss 0.3955 | probe 21.15dB/0.787 | FOG t 0.972 | A 0.839 | J/I luma 0.97
+    parts: warm=0.213 struct=0.108 dcp=0.185 anchor=0.012 color=0.004 cons=0.185 weather=0.046
+Epoch 6/25 | 176s | lr 1.7e-04 | a 0.70 | loss 0.4107 | probe 20.96dB/0.809 | FOG t 0.944 | A 0.865 | J/I luma 0.94
+    parts: warm=0.187 struct=0.106 dcp=0.181 anchor=0.019 color=0.005 cons=0.159 weather=0.043
+Epoch 7/25 | 176s | lr 1.6e-04 | a 0.70 | loss 0.4010 | probe 21.45dB/0.808 | FOG t 0.914 | A 0.900 | J/I luma 0.91
+    parts: warm=0.184 struct=0.099 dcp=0.175 anchor=0.030 color=0.007 cons=0.157 weather=0.048
+Epoch 8/25 | 176s | lr 1.5e-04 | a 0.70 | loss 0.3861 | probe 22.51dB/0.806 | FOG t 0.922 | A 0.911 | J/I luma 0.92
+    parts: warm=0.177 struct=0.089 dcp=0.173 anchor=0.034 color=0.008 cons=0.154 weather=0.054
+Epoch 9/25 | 176s | lr 1.4e-04 | a 0.70 | loss 0.3784 | probe 22.89dB/0.807 | FOG t 0.915 | A 0.912 | J/I luma 0.92
+    parts: warm=0.175 struct=0.085 dcp=0.173 anchor=0.035 color=0.008 cons=0.152 weather=0.052
+Epoch 10/25 | 176s | lr 1.3e-04 | a 0.70 | loss 0.3542 | probe 22.04dB/0.790 | FOG t 0.909 | A 0.911 | J/I luma 0.92
+    parts: warm=0.157 struct=0.083 dcp=0.172 anchor=0.036 color=0.008 cons=0.131 weather=0.051
+Epoch 11/25 | 176s | lr 1.2e-04 | a 0.70 | loss 0.3537 | probe 22.61dB/0.805 | FOG t 0.899 | A 0.909 | J/I luma 0.92
+    parts: warm=0.151 struct=0.081 dcp=0.171 anchor=0.037 color=0.008 cons=0.136 weather=0.051
+Epoch 12/25 | 176s | lr 1.1e-04 | a 0.70 | loss 0.3421 | probe 22.32dB/0.806 | FOG t 0.899 | A 0.909 | J/I luma 0.91
+    parts: warm=0.144 struct=0.080 dcp=0.171 anchor=0.038 color=0.008 cons=0.124 weather=0.050
+Epoch 13/25 | 177s | lr 9.4e-05 | a 0.70 | loss 0.3381 | probe 22.01dB/0.808 | FOG t 0.902 | A 0.908 | J/I luma 0.91
+    parts: warm=0.144 struct=0.079 dcp=0.170 anchor=0.040 color=0.008 cons=0.121 weather=0.050
+Epoch 14/25 | 177s | lr 8.1e-05 | a 0.70 | loss 0.3297 | probe 21.54dB/0.803 | FOG t 0.897 | A 0.910 | J/I luma 0.91
+    parts: warm=0.136 struct=0.079 dcp=0.170 anchor=0.041 color=0.007 cons=0.113 weather=0.050
+Epoch 15/25 | 177s | lr 6.9e-05 | a 0.70 | loss 0.3295 | probe 21.33dB/0.804 | FOG t 0.895 | A 0.910 | J/I luma 0.91
+    parts: warm=0.132 struct=0.078 dcp=0.169 anchor=0.041 color=0.007 cons=0.117 weather=0.049
+Epoch 16/25 | 177s | lr 5.7e-05 | a 0.70 | loss 0.3228 | probe 21.50dB/0.801 | FOG t 0.896 | A 0.909 | J/I luma 0.90
+    parts: warm=0.123 struct=0.078 dcp=0.168 anchor=0.042 color=0.007 cons=0.112 weather=0.049
+Epoch 17/25 | 177s | lr 4.6e-05 | a 0.70 | loss 0.3182 | probe 22.18dB/0.814 | FOG t 0.895 | A 0.908 | J/I luma 0.90
+    parts: warm=0.122 struct=0.078 dcp=0.168 anchor=0.043 color=0.007 cons=0.107 weather=0.049
+Epoch 18/25 | 177s | lr 3.6e-05 | a 0.70 | loss 0.3153 | probe 21.33dB/0.807 | FOG t 0.898 | A 0.909 | J/I luma 0.90
+    parts: warm=0.124 struct=0.077 dcp=0.167 anchor=0.044 color=0.007 cons=0.102 weather=0.049
+Epoch 19/25 | 177s | lr 2.7e-05 | a 0.70 | loss 0.3129 | probe 21.43dB/0.807 | FOG t 0.898 | A 0.910 | J/I luma 0.89
+    parts: warm=0.121 struct=0.077 dcp=0.167 anchor=0.045 color=0.007 cons=0.101 weather=0.049
+Epoch 20/25 | 177s | lr 1.9e-05 | a 0.70 | loss 0.3107 | probe 21.33dB/0.805 | FOG t 0.902 | A 0.909 | J/I luma 0.89
+    parts: warm=0.118 struct=0.077 dcp=0.166 anchor=0.045 color=0.007 cons=0.099 weather=0.049
+Epoch 21/25 | 176s | lr 1.2e-05 | a 0.70 | loss 0.3063 | probe 21.78dB/0.809 | FOG t 0.903 | A 0.910 | J/I luma 0.89
+    parts: warm=0.118 struct=0.077 dcp=0.166 anchor=0.045 color=0.007 cons=0.094 weather=0.049
+Epoch 22/25 | 177s | lr 7.0e-06 | a 0.70 | loss 0.3065 | probe 21.48dB/0.806 | FOG t 0.901 | A 0.910 | J/I luma 0.89
+    parts: warm=0.118 struct=0.077 dcp=0.166 anchor=0.045 color=0.007 cons=0.095 weather=0.049
+Epoch 23/25 | 176s | lr 3.1e-06 | a 0.70 | loss 0.3064 | probe 21.54dB/0.806 | FOG t 0.902 | A 0.909 | J/I luma 0.89
+    parts: warm=0.113 struct=0.077 dcp=0.166 anchor=0.046 color=0.007 cons=0.097 weather=0.049
+Epoch 24/25 | 177s | lr 7.9e-07 | a 0.70 | loss 0.3042 | probe 21.52dB/0.806 | FOG t 0.902 | A 0.909 | J/I luma 0.89
+    parts: warm=0.112 struct=0.077 dcp=0.165 anchor=0.046 color=0.006 cons=0.094 weather=0.049
+Epoch 25/25 | 176s | lr 0.0e+00 | a 0.70 | loss 0.3070 | probe 21.69dB/0.807 | FOG t 0.902 | A 0.910 | J/I luma 0.89
+    parts: warm=0.115 struct=0.076 dcp=0.165 anchor=0.046 color=0.007 cons=0.097 weather=0.049
+done: C:\Users\asmit\Desktop\HPC_Local\dehaze\runs\002\last.pth
+{
+ "fog": {
+  "niqe": 14.6832,
+  "brisque": 44.288,
+  "rms_contrast": 0.3559,
+  "luma_ratio": 0.8973,
+  "sky_cast": 0.0004
+ },
+ "fog_t": 0.901,
+ "per_weather_t": {
+  "SNOW": 0.943,
+  "LOWLIGHT": 0.968,
+  "FOG": 0.872,
+  "RAIN": 0.944
+ },
+ "probe": [
+  21.686,
+  0.8072
+ ],
+ "verdict": {
+  "valid": false,
+  "reasons": [
+   "FOG t median 0.901 outside [0.5,0.9]"
+  ],
+  "beats_identity": false,
+  "beats_dcp": false,
+  "score_brisque": 44.288
+ }
+}

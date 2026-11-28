@@ -1,0 +1,10 @@
+{
+  "tag": "005",
+  "input": "float32 NCHW RGB [0,1] 256x256",
+  "outputs": [
+    "restored J",
+    "t",
+    "A"
+  ],
+  "onnx_max_abs_diff": 2.3245811462402344e-06
+}

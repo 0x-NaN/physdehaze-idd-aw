@@ -1,0 +1,9 @@
+{
+  "valid": false,
+  "reasons": [
+    "non-fog t median 0.863 < 0.9 (fires on rain/snow/lowlight)"
+  ],
+  "beats_identity": true,
+  "beats_dcp": false,
+  "score_brisque": 32.2806
+}

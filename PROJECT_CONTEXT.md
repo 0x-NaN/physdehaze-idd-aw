@@ -3,7 +3,13 @@
 ## 1. Objective & Hardware Environment
 - **Goal:** Lightweight, physics-constrained single-image fog removal on real Indian driving scenes (IDD-AW) targeting edge deployment (<10M parameters, ONNX-exportable).
 - **Local Machine:** Windows PC, NVIDIA GeForce RTX 4060 Laptop GPU (8187.5 MB VRAM), PyTorch 2.12.0+cu126.
-- **Paths:** Repo root `C:\dehaze`; BDD100K clear-daytime frames (`1,764` images resized/loaded at `256x256`) at `C:\dehaze\data\bdd_clear_day`.
+- **Paths:** Repo root `C:\Users\asmit\Desktop\HPC_Local\dehaze`; IDD-AW data supplied via `DEHAZE_DATA=C:\dehaze\work\iddaw_organized`; BDD100K clear-daytime frames (`1,764` images resized/loaded at `256x256`) at `C:\dehaze\data\bdd_clear_day`.
+
+## 1a. Current status (2026-11-28)
+- Original pushed baseline: Run 007 (`ecee573`). Later audit commits document Runs 008-012 without promoting a new source snapshot.
+- Live source and `code/*.py`: restored from `runs/008/code/`, the best valid BRISQUE/SSIM source snapshot.
+- Valid runs: 007 (`BRISQUE 28.157`, probe `20.541/0.7368`), 008 (`BRISQUE 25.4033`, probe `19.115/0.8306`), and 012 (`BRISQUE 30.3537`, probe `18.218/0.7973`). None beats DCP BRISQUE `21.9719`.
+- Run 012: human-reviewed `fig_fog_compare.png` is recorded in `RESEARCH_REPORT.md` section 11; `runs/012/last.pth` is the primary ONNX/TensorRT export candidate pending parity tests. Human visual review remains pending for Runs 007 and 008.
 
 ## 2. Model Contract (`code/model.py`)
 - **Entrypoint:** `build() -> nn.Module` accepting `(B, 3, 256, 256)` in `[0, 1]` and returning `(J, t, A, t_logits, A_logits)`. Must use standard ONNX-exportable operators only.
@@ -25,7 +31,7 @@
 - **Phase 2A (RTX 4060, Runs 001–003, Unpaired Weak Losses):** Proxy losses gamed without removing haze (`BRISQUE 44.29–48.34`, worse than identity; `FOG t = 0.901–0.914`).
 - **Phase 2B (RTX 4060, Runs 004–006, Supervised on BDD100K Clear-Day):**
   - `004` (neutral `A`): `20.739 dB` probe (beats DCP), `BRISQUE 34.43`, `FOG t = 0.496`, `non-fog t = 0.647` (fires on rain/snow/lowlight).
-  - `005` (warm/pink `A`): `BRISQUE 33.41` (beats identity), `NIQE 14.93`, `probe 17.52 dB`, `FOG t = 0.482`, `non-fog t = 0.657`. Selected by human visual review as best qualitative checkpoint and exported to `artifacts/physdehaze_005_256.onnx` (`2.32e-06` max abs diff vs PyTorch; `10.51 ms` FP32 batch-1 / `4.05 ms` FP16 batch-4 on RTX 4060).
+  - `005` (warm/pink `A`): `BRISQUE 33.41` (beats identity), `NIQE 14.93`, `probe 17.52 dB`, `FOG t = 0.482`, `non-fog t = 0.657`. Selected by human visual review as the best qualitative checkpoint among runs 004-006 and exported to `artifacts/physdehaze_005_256.onnx` (`2.32e-06` max abs diff vs PyTorch; `10.51 ms` FP32 batch-1 / `4.05 ms` FP16 batch-4 on RTX 4060).
   - `006` (real non-fog `ReLU(0.95 - t)` penalty on shared head): Collapsed to identity across all weather (`FOG t = 0.999`, `non-fog t = 0.999`, stopped at epoch 7).
 
 ## 5. Active Engineering Rules

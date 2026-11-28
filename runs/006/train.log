@@ -1,0 +1,46 @@
+train 006 | 1764 train / 475 val | non-fog 2397 | bs 16 | epochs 25 | dev cuda | FOG monitor frames 32
+Epoch 1/25 | 111s | lr 2.0e-04 | a 0.00 | loss 0.4143 | probe 11.67dB/0.577 | FOG t 0.797 | A 0.789 | J/I luma 0.91 | nf t 0.907
+    parts: recon=0.195 t_sup=0.165 t_neg=0.050
+Epoch 2/25 | 62s | lr 2.0e-04 | a 0.14 | loss 0.3164 | probe 10.36dB/0.547 | FOG t 0.974 | A 0.827 | J/I luma 0.98 | nf t 0.994
+    parts: recon=0.173 t_sup=0.130 t_neg=0.009
+Epoch 3/25 | 60s | lr 1.9e-04 | a 0.28 | loss 0.2937 | probe 11.24dB/0.578 | FOG t 0.990 | A 0.862 | J/I luma 0.99 | nf t 0.999
+    parts: recon=0.170 t_sup=0.113 t_neg=0.006
+Epoch 4/25 | 55s | lr 1.9e-04 | a 0.42 | loss 0.2588 | probe 13.99dB/0.676 | FOG t 0.996 | A 0.888 | J/I luma 0.99 | nf t 1.000
+    parts: recon=0.151 t_sup=0.099 t_neg=0.004
+Epoch 5/25 | 55s | lr 1.8e-04 | a 0.56 | loss 0.2517 | probe 15.95dB/0.707 | FOG t 0.999 | A 0.914 | J/I luma 1.00 | nf t 1.000
+    parts: recon=0.150 t_sup=0.093 t_neg=0.004
+Epoch 6/25 | 54s | lr 1.7e-04 | a 0.70 | loss 0.2655 | probe 16.19dB/0.721 | FOG t 0.999 | A 0.924 | J/I luma 1.00 | nf t 1.000
+    parts: recon=0.159 t_sup=0.098 t_neg=0.003
+Epoch 7/25 | 54s | lr 1.6e-04 | a 0.70 | loss 0.2255 | probe 15.87dB/0.724 | FOG t 0.999 | A 0.931 | J/I luma 1.00 | nf t 1.000
+    parts: recon=0.131 t_sup=0.086 t_neg=0.005
+STOP: identity (FOG t > 0.97)
+done: C:\Users\asmit\Desktop\HPC_Local\dehaze\runs\006\last.pth
+{
+ "fog": {
+  "niqe": 13.8308,
+  "brisque": 34.3469,
+  "rms_contrast": 0.3308,
+  "luma_ratio": 0.9971,
+  "sky_cast": 0.0002
+ },
+ "fog_t": 0.999,
+ "per_weather_t": {
+  "SNOW": 0.999,
+  "LOWLIGHT": 0.999,
+  "FOG": 0.999,
+  "RAIN": 0.999
+ },
+ "probe": [
+  15.871,
+  0.7238
+ ],
+ "verdict": {
+  "valid": false,
+  "reasons": [
+   "FOG t median 0.999 outside [0.5,0.9]"
+  ],
+  "beats_identity": false,
+  "beats_dcp": false,
+  "score_brisque": 34.3469
+ }
+}
