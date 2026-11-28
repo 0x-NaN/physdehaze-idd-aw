@@ -6,3 +6,8 @@ id	commit	dirty	desc	epochs	minutes	status	valid	beats_identity	beats_dcp	fog_ni
 005	nogit	0	exp005: supervised clear-RGB, warm-pink synthetic A matching IDD-AW fog	25	19.2	ok	False	False	False	14.9261	33.4103	0.8123	0.482	0.025	17.516	0.7975	pending
 006	nogit	0	exp006: non-fog negative penalty, warm A	25	9.1	stopped_early	False	False	False	13.8308	34.3469	0.9971	0.999	0.0002	15.871	0.7238	pending
 007	f8deca0	1	audit-fix bundle: synth_bdd identity calibration (id_prob=0.25) + mixed airlight + spatial bias + nonfog monitor	25	34.7	ok	True	True	False	10.6425	28.157	0.8863	0.883	0.008	20.541	0.7368	pending
+008	ecee573	1	run008: cap post-ramp t/tv regularizer at 65% and add multi-scale gradient anchor	25	35.6	ok	True	True	False	10.8257	25.4033	0.8632	0.895	0.0338	19.115	0.8306	pending
+009	ecee573	1	run009: warm-start run008 best_probe with 70/30 synth-real low-LR NIR-guided adaptation	12	11.1	stopped_early	False	True	False	13.7804	33.5504	0.9906	0.994	0.0004	18.183	0.8114	pending
+010	ecee573	1	run010: corrected fog-only contrast-ratio NIR adaptation from run008 best_probe	12	9.3	stopped_early	False	True	False	13.8873	33.6592	0.9863	0.982	0.0006	18.118	0.8158	pending
+011	ecee573	1	run011: warm-start 70/30 adaptation with calibrated fog-only DCP t target	12	14.6	ok	False	True	False	13.5114	32.2806	0.9102	0.832	0.0108	16.882	0.8019	pending
+012	ecee573	1	run012: fix collated is_fog, widen fog-only DCP target, warm-start run011 last	15	17.9	ok	True	True	False	12.5633	30.3537	0.9086	0.845	0.0237	18.218	0.7973	reviewed

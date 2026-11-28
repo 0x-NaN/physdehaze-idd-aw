@@ -16,6 +16,9 @@ CFG = dict(
     id_prob=0.25,              # fraction of batch kept haze-free (beta=0, t_gt=1.0) to calibrate non-fog identity
     airlight_mode='mixed',     # 'warm' (IDD-AW pink/warm), 'neutral' (Run 004), or 'mixed' (50/50)
     lam_t=1.0,                 # direct L1 supervision on predicted transmission t
+    synth_reg_cap=0.65,        # run 008: terminal t_loss/tv multiplier vs run 007
+    synth_ramp_epochs=20,      # run 008: stretch regularizer ramp over epochs 1-20
+    lam_edge=0.5,              # run 008: multi-scale gradient anchor on J vs clear RGB
     lam_gate=0.5,              # BCE weight if MODEL['use_gate'] is enabled
     # Physics / regularization weights
     lam_struct=2.0,

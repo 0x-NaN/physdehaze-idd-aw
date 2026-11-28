@@ -1,6 +1,6 @@
 # Checkpoint reasoning and visual review
 
-Context: this file records the human visual verdict on the `fig_fog_compare.png` grids for runs 004, 005, and 006, plus a four-step hierarchy proposed for auditing physics-based dehazing checkpoints when paired clear RGB ground truth does not exist. The selection rested on step 1 and the existing guards, judged by eye; steps 2 and 3 are proposed and were not computed. It is kept separate from `RESEARCH_REPORT.md` so the numerical record and the human reasoning can be reviewed independently.
+Context: this file records the human visual verdict on the `fig_fog_compare.png` grids for runs 004, 005, 006, and 012, plus a four-step hierarchy proposed for auditing physics-based dehazing checkpoints when paired clear RGB ground truth does not exist. The selection rested on step 1 and the existing guards, judged by eye; steps 2 and 3 are proposed and were not computed. It is kept separate from `RESEARCH_REPORT.md` so the numerical record and the human reasoning can be reviewed independently.
 
 ## Visual verdict across runs 004, 005, and 006
 
@@ -39,4 +39,23 @@ When paired clear RGB ground truth does not exist and NIQE/BRISQUE can be gamed 
 
 ## Selection
 
-Run 005 is selected as the primary qualitative checkpoint and its figure is the main qualitative comparison. Run 006's grid is retained as the identity-collapse contrast figure. This is a human visual selection; it does not change the recorded guard verdicts in `results.tsv`, where no run is `valid=True`. The ONNX export of run 005 was performed after this selection and is not a selection criterion.
+Run 005 was selected as the primary qualitative checkpoint among runs 004-006, and run 006's grid is retained as the identity-collapse contrast figure. Run 012 is now the primary qualitative checkpoint for real IDD-AW fog because its human-reviewed grid shows neutral skies, recovered asphalt/lane/vehicle/facade detail, and plausible near/mid/far transmission ordering. These are human visual selections; they do not change the recorded harness verdicts. Runs 004-006 were all invalid, and Run 012 is valid but worse than Run 008 on FOG BRISQUE, so it was not promoted as the best harness result. The ONNX export of run 005 was performed after the earlier selection and is not a selection criterion.
+
+## Decision log: Run 012 checkpoint selection and edge-export strategy
+
+### Why `runs/012/last.pth` (Epoch 15) over `best_probe.pth` (Epoch 3)
+
+- `best_probe.pth` maximises synthetic BDD clear-frame fidelity (18.4358 dB probe PSNR) at Epoch 3, before real-domain terms fully converge.
+- `last.pth` gives up 0.22 dB on the synthetic probe (18.218 dB) in exchange for stronger real-domain fog response (`fog_t` 0.8340 vs 0.8571), lower transmission inconsistency (`t_cons` 0.0473 vs 0.0590), and tighter clear-frame identity (`nonfog_t` 0.9968 vs 0.9935).
+- For real-world IDD-AW road scenes, `last.pth` is the better-calibrated operating point. It is designated the primary ONNX/TensorRT export candidate, not a promoted source snapshot and not a claim that export parity has been measured.
+
+### Visual evidence supporting the Run 012 checkpoint
+
+- The human audit of `runs/012/fig_fog_compare.png` (provided as `fig_fog_compare_7.jpg`) found plausible depth ordering: near road/vehicles around t in [0.90, 1.00], midground structures around t in [0.65, 0.85], and distant horizon/sky around t in [0.35, 0.55].
+- Row 2 shows faint vertical striping in the predicted t map, likely column-wise NIR sensor noise in training data. It does not visibly bleed into the FP32 RGB output, but it motivates precision guardrails before edge deployment.
+
+### Why mixed precision needs a FP32 physics layer
+
+- The 0.38M CNN-Transformer backbone can be tested in FP16 for TensorRT throughput.
+- The atmospheric scattering inversion `J = (I - A(1 - t)) / max(t, t0)` and global airlight estimation should remain FP32. FP16 rounding near small t values or reduced airlight can amplify the observed banding into visible color artifacts.
+- Export should use the inference-only RGB `forward(I)` graph with fixed H,W dimensions and opset 17; NIR is a training auxiliary, not an inference input under the current model contract.

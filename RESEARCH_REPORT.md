@@ -4,7 +4,7 @@ Technical report. All Phase 2 numbers are taken from `results.tsv`, the per-run 
 
 ## 1. Project summary
 
-This project attempted single-image fog removal on IDD-AW RGB frames with a 0.38M-parameter physics-constrained network, PhysDehazeNetV3, that predicts transmission `t` and airlight `A` and derives the restored image analytically as `J = (I - A(1-t)) / t`. IDD-AW provides FOG/LOWLIGHT/RAIN/SNOW RGB frames and co-registered NIR, but no paired foggy/clear RGB ground truth, so success was measured with no-reference metrics (NIQE, BRISQUE), a synthetic probe against NIR, and physical validity guards. Nine runs were completed across two phases: three weakly supervised Kaggle T4 runs (V1, V2, V3) and six RTX 4060 runs, the last three of which trained supervised on synthetic fog composited over 1,764 clear daytime BDD100K frames. The best synthetic probe was run 004 at 20.739 dB / 0.8381 PSNR/SSIM, comparable to classical DCP at 19.596 dB / 0.8558 on the same probe, and the fog detector responded on real IDD-AW frames (`fog_t` 0.496 in run 004). The exported primary qualitative checkpoint, run 005, reached 17.516 dB / 0.7975 on that probe, below DCP's 19.596 dB. Real-fog dehazing was nevertheless not demonstrated: no run passed the validity guards, no valid run beat identity BRISQUE (34.045), and no run beat DCP on real fog (NIQE 9.7995 / BRISQUE 21.9719).
+This project attempted single-image fog removal on IDD-AW RGB frames with a 0.38M-parameter physics-constrained network, PhysDehazeNetV3, that predicts transmission `t` and airlight `A` and derives the restored image analytically as `J = (I - A(1-t)) / t`. IDD-AW provides FOG/LOWLIGHT/RAIN/SNOW RGB frames and co-registered NIR, but no paired foggy/clear RGB ground truth, so success was measured with no-reference metrics (NIQE, BRISQUE), a synthetic probe against NIR, and physical validity guards. Twelve runs were completed across two phases: three weakly supervised Kaggle T4 runs (V1, V2, V3) and nine RTX 4060 runs (001-012). Runs 001-006 failed validity; runs 007, 008, and 012 passed all guards and beat identity, with run 008 still the best valid BRISQUE 25.4033 and probe SSIM 0.8306 while run 007 retained higher probe PSNR at 20.541 dB. Neither valid run beat DCP BRISQUE 21.9719. Runs 009-011 were mixed synth/real adaptation attempts and failed validity (identity or non-fog collapse); run 012 fixed the silent is_fog tensor-collation bug and activated dcp_real, but regressed BRISQUE to 30.3537 and was reverted. Human visual review is pending for runs 007 and 008 and complete for Run 012; the Run 012 review is recorded in section 11 and does not change the harness ranking. Sections 4-8 describe the original nine-run analysis; the Run 007-012 audit addendum in section 10 supersedes its negative-result conclusion.
 
 ## 2. Model architecture
 
@@ -154,3 +154,71 @@ A parameter budget below 10M is reasonable for edge deployment but is not suffic
 | Phase 2 (RTX 4060) | 006 | non-fog negative penalty, warm airlight | 34.3469 | 13.8308 | 15.871 | 0.999 | False | REVERT |
 
 Phase 1 decisions and validity were not recorded in the files; the "—" entries are missing values, not zeroes. Phase 1 BRISQUE was not recorded for any run. Figure files exist for Phase 2 only: `runs/001/fig_fog_compare.png` through `runs/006/fig_fog_compare.png`; Phase 1 figures are not in this repository. Human visual review is complete for runs 004, 005, and 006 (run 005 selected, run 006 retained as the identity-collapse example), and `human_review` in `results.tsv` is "pending" for every row because the append-only log was not modified.
+
+## 10. Audit addendum: runs 007-012 (2026-11-28)
+
+This section supersedes the earlier "no run passed the guards" conclusion. `results.tsv` rows 001-012 are append-only; Runs 009-011 remain recorded failures, and Run 012 remains a recorded valid-but-worse result, even though their sources were reverted.
+
+### Audit criteria
+
+- Frozen-harness guard: `valid=True`; identity/DCP comparisons are read from `results.tsv`.
+- Identity guard: audit non-FOG `t` median >= 0.985; the minimum is shown for transparency.
+- Depth guard: FOG `t` mean in [0.72, 0.82].
+- Luminance guard: `luma_ratio` in [0.82, 0.90].
+- Probe target: `probe_psnr > 20.8` and `probe_ssim > 0.80`.
+- Stability: no sharp probe-SSIM collapse after the synthetic regularizer ramp.
+- Visual: human review is complete for `runs/012/fig_fog_compare.png` (provided as `fig_fog_compare_7.jpg`) and recorded in section 11; review of `runs/008/fig_fog_compare.png` and `runs/007/fig_fog_compare.png` remains pending. No visual claim is made from metrics alone.
+
+### Audit table
+
+| checkpoint | harness | FOG t mean / median | non-FOG min / median | luma_ratio | probe PSNR / SSIM | BRISQUE / NIQE | verdict |
+|---|---|---|---|---|---|---|---|
+| 007 best_probe | valid, beats identity | 0.704 / 0.675 | 0.597 / 0.993 | 0.8808 | 20.742 / 0.7644 | 28.1774 / 10.5454 | FAIL: non-FOG min, FOG depth, probe SSIM; PSNR passes |
+| 008 last | valid, beats identity | 0.748 / 0.800 | 0.610 / 0.991 | 0.8632 | 19.115 / 0.8306 | 25.4033 / 10.8257 | PASS: guards, depth, luma, SSIM, stability; FAIL: PSNR and non-FOG min |
+| 008 best_probe | valid, beats identity | 0.712 / 0.718 | 0.549 / 0.989 | 0.8645 | 19.428 / 0.8339 | 25.8081 / 10.8766 | PASS: guards, luma, SSIM, stability; BORDERLINE/FAIL: FOG depth; FAIL: PSNR |
+| 009 last | invalid (identity stop) | 0.978 / 0.995 | 0.985 / 0.993 | 0.9906 | 18.183 / 0.8114 | 33.5504 / 13.7804 | FAIL: identity, FOG depth, luma, PSNR |
+| 010 last | invalid (identity stop) | 0.970 / 0.983 | 0.973 / 0.982 | 0.9863 | 18.118 / 0.8158 | 33.6592 / 13.8873 | FAIL: identity, FOG depth, non-FOG median, luma, PSNR |
+| 011 last | invalid (non-FOG collapse) | 0.814 / 0.814 | 0.796 / 0.876 | 0.9102 | 16.882 / 0.8019 | 32.2806 / 13.5114 | FAIL: non-FOG median, luma, PSNR; FOG depth passes but harness invalid |
+| 012 last | valid, beats identity | 0.795 per-weather / 0.845 eval | 0.995 / 0.997 (eval per-weather) | 0.9086 | 18.218 / 0.7973 | 30.3537 / 12.5633 | PASS: guards, non-FOG, luma, active dcp_real; FAIL: BRISQUE vs Run 008, depth target, PSNR |
+
+### Interpretation
+
+- What worked: Run 008's capped/slow-ramped synthetic regularizer plus full/half-resolution gradient anchor improved valid FOG BRISQUE from 28.157 to 25.4033 and probe SSIM from 0.7368 to 0.8306 while keeping luma_ratio and non-FOG median `t` inside the guard bands. Probe SSIM stayed around 0.83 through the 20-epoch ramp, so no post-ramp collapse was observed.
+- What did not: the `probe_psnr > 20.8` target was not met by Run 008 (19.115 last, 19.428 best). Runs 009 and 010 collapsed to identity on real FOG; Run 011 reached the FOG depth band but collapsed transmission on non-FOG weather. Three consecutive invalid runs triggered the loop stop rule. Run 012 fixed the silent label bug (`dcp_real` 0.175-0.210 and non-FOG t 0.989-0.997) and reduced per-weather FOG t to 0.795, but BRISQUE worsened from 25.4033 to 30.3537 and probe PSNR stayed below target, so it did not beat Run 008.
+- Code state: Run 007 remains the pushed baseline (`ecee573`). Live source and `code/*.py` were restored from `runs/008/code/` as the best valid source snapshot. No commit or push was made for Runs 008-012.
+
+## 11. Run 012 visual review and edge-export assessment (2026-11-28)
+
+Human visual review of `runs/012/fig_fog_compare.png` (provided as `fig_fog_compare_7.jpg`) is complete. This section records that review and the deployment implications. It changes the human-review status only: the frozen-harness result remains `valid=True` with FOG BRISQUE 30.3537, worse than Run 008's 25.4033, so Run 012's source remains reverted.
+
+### Configuration and training dynamics
+
+- Initialization: resumed from `runs/011/last.pth` (0.38M parameters, CNN-Transformer hybrid with a 64x64 attention bottleneck), not from `best_probe.pth`.
+- Regime: 15 epochs in `mode='synth_real'` with `airlight_mode='mixed'`, combining BDD clear-frame synthetic fog with real co-registered IDD-AW RGB+NIR frames.
+- Training-monitor trajectory: `fog_t` fell from 0.8971 at Epoch 1 to 0.8340 at Epoch 15 (minimum 0.8314 at Epoch 12); `nonfog_t` rose from 0.9890 to 0.9968; `luma_ratio` ended at 0.8849.
+- The hidden silent bug is fixed: `dcp_real` was active every epoch and moved from 0.2102 to 0.1947, with its minimum 0.1753 at Epoch 9. `t_cons` fell from 0.0761 to 0.0473 (37.8% lower), and `real_struct` moved from 0.1135 to 0.1076.
+- Probe trade-off: `probe_psnr` peaked at 18.4358 dB at Epoch 3 (`best_probe.pth`) and ended at 18.218 dB / 0.7973 SSIM at Epoch 15 (`last.pth`); Epoch 3 had `fog_t` 0.8571 and `t_cons` 0.0590.
+- Evaluation-harness values are distinct from the training monitor: final `metrics.json` reports `fog_t` 0.845, per-weather FOG `t` 0.795, non-FOG 0.995-0.998, and `luma_ratio` 0.9086.
+
+### Visual and deployment assessment (`fig_fog_compare.png`)
+
+- **RGB restoration quality:** Row 1 restores asphalt contrast, lane markings, foliage separation, and definition on the right-hand bus and overhead gantry while keeping the overcast sky neutral grey-white. Row 2 sharpens two-wheelers, road boundaries, and facades without visible haloing or shadow crush. Row 3 improves midground red/silver sedan contrast without crushing shadows and lifts dense horizon truck haze conservatively.
+- **Transmission-map geometry:** across all three scenes, near asphalt and foreground vehicles sit around t in [0.90, 1.00], midground vehicles and foliage transition through t in [0.65, 0.85], and distant sky/horizon settles around t in [0.35, 0.55]. This ordering is consistent with the final training-monitor values `fog_t=0.8340` and `nonfog_t=0.9968`, and with the evaluation per-weather FOG value 0.795.
+- **Observed artifact:** faint vertical scanline striping is visible across sky and asphalt in Row 2's predicted t map, likely column-wise NIR sensor noise propagating through the lightweight decoder. It does not visibly bleed into the FP32 RGB output, but aggressive tone mapping or unguarded FP16 quantization could expose it.
+- **ONNX / TensorRT candidate:** `runs/012/last.pth` is designated the primary checkpoint candidate for ONNX export and TensorRT edge deployment. Export the inference-only RGB `forward(I)` graph with fixed spatial dimensions, keep the 64x64 attention bottleneck on static shapes, and lock the atmospheric-scattering reconstruction to FP32. No ONNX or TensorRT parity test has been run for Run 012 yet.
+
+### ONNX and TensorRT export readiness
+
+- **Checkpoint selection:** export `runs/012/last.pth` rather than `best_probe.pth`. Epoch 3 maximises synthetic probe PSNR (18.4358 dB), while Epoch 15 gives stronger real-domain fog response (`fog_t` 0.8340 vs 0.8571) and tighter transmission stability (`t_cons` 0.0473 vs 0.0590) for a 0.22 dB synthetic probe trade-off.
+- **Mixed-precision guardrails:** the 0.38M CNN-Transformer backbone can be evaluated for FP16 TensorRT throughput, but airlight estimation and the inversion `J = (I - A(1 - t)) / max(t, t0)` should remain FP32. FP16 rounding near small t values or global airlight reductions can amplify banding into visible color artifacts.
+- **Static-shape export:** export opset 17 with fixed H,W input dimensions and run `onnxsim` before building the engine. The current model contract is RGB-only at inference (`forward(I)`); NIR is a training auxiliary, so no paired RGB+NIR input is required unless the architecture is changed.
+- **Parity gate:** before rollout, compare PyTorch FP32, ONNX Runtime, and TensorRT outputs on a 50-frame IDD-AW validation slice; require `max_abs_diff < 1e-3` on t and PSNR delta `< 0.05 dB` on restored RGB.
+
+### New limitations identified in Run 012
+
+1. **Post-Epoch-9 `dcp_real` drift:** the real-domain dark-channel term bottoms out at 0.1753 at Epoch 9 and rebounds to 0.1947 by Epoch 15 while total loss rises from 0.1288 at Epoch 8 to 0.1376 at Epoch 15. Synthetic `rec` and `t_loss` gradients increasingly counteract DCP gradients on bright road surfaces and pale overcast skies where the dark-channel assumption is weak.
+2. **Subtle vertical banding in t:** Row 2 shows faint column striping in sky and road transmission maps. It is not visible in current FP32 RGB output, but downstream tone mapping or FP16 quantization could expose it.
+3. **Synthetic-to-real metric inversion:** adapting to real frames lowers synthetic probe PSNR from Run 007's best-probe 20.742 dB to Run 012's 18.218 dB. Synthetic probe score cannot be the primary checkpoint-selection gate once real-domain adaptation is the objective.
+4. **Conservative far-field clearing:** with final training-monitor `fog_t=0.8340` and evaluation per-weather FOG `t=0.795`, Run 012 is a safe near/mid-ground contrast restorer rather than an aggressive dense-fog clearer; horizon trucks and tree lines retain visible residual haze.
+5. **Training-time RGB-NIR calibration sensitivity:** NIR guides training but is not an inference input under the current contract. If future revisions consume NIR at inference, pixel alignment and matched NIR exposure will be required to avoid edge halos in t.
+6. **Missing deployment-quality benchmarks:** FADE, downstream object-detection mAP, and TensorRT latency/VRAM have not been measured. NIQE and BRISQUE are recorded, but they do not by themselves establish perceptual or detection gains.

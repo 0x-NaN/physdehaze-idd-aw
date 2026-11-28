@@ -195,7 +195,7 @@ def train(tag, epochs, smoke=False, resume=False, bs=None, wall_minutes=0):
             opt.zero_grad(set_to_none=True)
             with torch.autocast(device_type=DEV, enabled=AMP):
                 loss, parts = L.compute_loss(
-                    model, rgb, nir, alpha, CFG, clear_rgb=clear_rgb, is_fog=is_fog
+                    model, rgb, nir, alpha, CFG, clear_rgb=clear_rgb, is_fog=is_fog, epoch=ep
                 )
             if not torch.isfinite(loss):
                 status, reason = 'nan', f'non-finite loss at epoch {ep + 1}'

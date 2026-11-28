@@ -41,7 +41,15 @@ def _gray_world_chroma(img):
     return F.l1_loss(ch_mean, gray_mean.expand_as(ch_mean))
 
 
-def compute_loss(model, rgb, nir, alpha, CFG, clear_rgb=None, is_fog=None):
+def _multiscale_edge(a, b):
+    """Gradient L1 at full and half resolution; preserves vehicle/foliage boundaries."""
+    loss = F.l1_loss(sobel(luma(a)), sobel(luma(b)))
+    a2 = F.interpolate(a, scale_factor=0.5, mode='bilinear', align_corners=False)
+    b2 = F.interpolate(b, scale_factor=0.5, mode='bilinear', align_corners=False)
+    return loss + F.l1_loss(sobel(luma(a2)), sobel(luma(b2)))
+
+
+def compute_loss(model, rgb, nir, alpha, CFG, clear_rgb=None, is_fog=None, epoch=0):
     mode = CFG.get('mode', 'weak_nir')
 
     if mode == 'synth_bdd':
@@ -57,13 +65,22 @@ def compute_loss(model, rgb, nir, alpha, CFG, clear_rgb=None, is_fog=None):
         Jc = J_b.clamp(0.0, 1.0)
 
         rec = F.l1_loss(Jc, clear_rgb)
+        edge = _multiscale_edge(Jc, clear_rgb)
         t_loss = F.l1_loss(t_b, t_gt)
         tv = tv_loss(t_b)
         rng = F.relu(-J_b).mean() + F.relu(J_b - 1.0).mean()
         logit = 1e-3 * (lt_b.pow(2).mean() + la_b.pow(2).mean())
+        reg_scale = CFG.get('synth_reg_cap', 1.0) * min(1.0, (epoch + 1) / max(1, CFG.get('synth_ramp_epochs', 20)))
 
-        loss = rec + CFG.get('lam_t', 1.0) * t_loss + CFG['lam_tv_t'] * tv + rng + logit
-        parts = dict(rec=rec, t_loss=t_loss, tv=tv, rng=rng)
+        loss = (
+            rec
+            + CFG.get('lam_edge', 0.0) * edge
+            + CFG.get('lam_t', 1.0) * reg_scale * t_loss
+            + CFG['lam_tv_t'] * reg_scale * tv
+            + rng
+            + logit
+        )
+        parts = dict(rec=rec, edge=edge, t_loss=t_loss, tv=tv, rng=rng)
 
         # Optional weather-gate supervision on real IDD-AW frames (isolated from shared t-head)
         if getattr(model, 'use_gate', False) and is_fog is not None:

@@ -1,6 +1,6 @@
 # Benchmark and model comparison
 
-Last updated: 2026-11-27
+Last updated: 2026-11-28
 
 Purpose: one reference file for our measured hardware numbers and published model sizes. This is a **compute/size comparison**, not a dehazing-quality ranking. Quality metrics and experiment verdicts stay in `RESEARCH_REPORT.md` and `results.tsv`.
 
@@ -69,6 +69,24 @@ Counts are paper/repo-reported. Architecture keywords are taken from the paper o
 - For Raspberry Pi, only sub-1M low-MAC CNNs are realistic candidates without on-device measurement. For Jetson, FP16 and TensorRT conversion must be measured and compared against FP32 outputs.
 - Never compare probe PSNR numbers without DCP's 19.596 dB on the same probe, and never treat invalid runs as quality improvements.
 
-## 5. Rule for future additions
+## 5. Checkpoint progression and deployment candidates
+
+`t` values below are from each run's training monitor in `history.json`; the frozen evaluation values are recorded separately in `results.tsv` and `metrics.json`. For Run 012, evaluation `fog_t` is 0.845 and per-weather FOG `t` is 0.795, while the training-monitor final value is 0.8340.
+
+| Run / checkpoint | Regime / notes | Probe PSNR (dB) | Probe SSIM | `fog_t` | `nonfog_t` | `t_cons` | `dcp_real` | Status |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| **Run 007 best_probe, Ep 19** | Synthetic-focused audit checkpoint | **20.742** | 0.7644 | 0.835 | 0.993 | — | — | Synthetic upper reference; weak real transfer, human review pending |
+| **Run 011 last** | `synth_real` pre-mixed-airlight adaptation | 16.882 | 0.8019 | 0.8296 | 0.888 | 0.0148 | 0.0000 | Invalid: non-FOG collapse, and the `dcp_real` label bug kept the real DCP branch inactive |
+| **Run 012 best_probe, Ep 3** | `synth_real` + `mixed` airlight | 18.4358 | 0.8100 | 0.8571 | 0.9935 | 0.0590 | 0.1962 | Early synthetic probe peak |
+| **Run 012 last, Ep 15** | `synth_real` + `mixed` airlight | 18.218 | 0.7973 | **0.8340** | **0.9968** | **0.0473** | 0.1947 | Primary ONNX / TensorRT export candidate; harness-valid but BRISQUE worse than Run 008 |
+
+### Pending edge and no-reference benchmarks
+
+- [ ] PyTorch FP32 vs ONNX Runtime vs TensorRT parity using the FP16 backbone plus FP32 scattering layer (`max_abs_diff`, PSNR delta).
+- [ ] End-to-end TensorRT latency and VRAM footprint at the target edge resolution.
+- [ ] No-reference real IDD-AW quality metrics (FADE, NIQE, BRISQUE) comparing Run 007, Run 011, and Run 012.
+- [ ] Downstream object-detection mAP on dehazed frames, if a detector baseline is added.
+
+## 6. Rule for future additions
 
 When adding a new model here, record: architecture keyword, parameter count, MACs/FLOPs at a stated resolution, measured latency/FPS on the same GPU, peak VRAM, precision, source URL, and whether the number is paper-reported or locally measured.

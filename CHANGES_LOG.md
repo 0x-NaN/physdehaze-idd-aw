@@ -132,3 +132,48 @@ Result of check: No. IDD-AW raw train has only FOG/LOWLIGHT/RAIN/SNOW; the organ
 - check.py re-run after the `load_state_dict` key mapping change: CHECK OK, RTX 4060, 0.384M params, data path present.
 - evaluate.py --tag 007 re-run after the key mapping change: verdict unchanged, valid=True, BRISQUE 28.157, NIQE 10.6425, FOG t 0.883.
 - Decision: KEEP - source, checkpoint loading, and published metrics agree before push.
+
+### 008 - cap post-ramp t/tv regularizer at 65% and add multi-scale gradient anchor (2026-11-28)
+- Result: valid=T, fog_brisque=25.4033, fog_niqe=10.8257, luma_ratio=0.8632, fog_t=0.895, sky_cast=0.0338, probe=19.115/0.8306.
+- Audit: best_probe fog_brisque=25.8081, fog_niqe=10.8766, luma_ratio=0.8645, fog_t=0.859, sky_cast=0.0239, probe=19.428/0.8339; fog t mean/median 0.712/0.718 and non-FOG min/median 0.549/0.989.
+- Issue: BRISQUE and SSIM improved over 007 and all harness guards passed, but probe PSNR remains below the user target 20.8 and best_probe mean fog t 0.712 is marginally below the requested 0.72 floor. Last-checkpoint mean fog t 0.748 is inside the target band.
+- Decision: KEEP as the best valid source snapshot; live source and `code/` were restored from `runs/008/code/`. Human visual check pending on `runs/008/fig_fog_compare.png`; no visual improvement is claimed from metrics alone.
+
+### 009 - warm-start 70/30 synth-real adaptation with NIR-guided t consistency (2026-11-28)
+- Result: status=stopped_early at epoch 7 (identity), minutes=11.1, valid=F, fog_brisque=33.5504, fog_niqe=13.7804, luma_ratio=0.9906, fog_t=0.994, sky_cast=0.0004, probe=18.183/0.8114.
+- Audit: last checkpoint fog t mean/median 0.978/0.995 and non-FOG min/median 0.985/0.993.
+- Issue: the NIR structure/gradient t proxy drove the shared t-head toward identity on real FOG frames; luma_ratio 0.9906 confirms almost no output change.
+- Decision: REVERT (invalid). Results row retained; source not promoted.
+
+### 010 - corrected fog-only contrast-ratio NIR adaptation (2026-11-28)
+- Result: status=stopped_early at epoch 7 (identity), minutes=9.3, valid=F, fog_brisque=33.6592, fog_niqe=13.8873, luma_ratio=0.9863, fog_t=0.982, sky_cast=0.0006, probe=18.118/0.8158.
+- Audit: last checkpoint fog t mean/median 0.970/0.983 and non-FOG min/median 0.973/0.982.
+- Issue: replacing the NIR t proxy with a fog-only contrast ratio and a low-weight DCP term still produced the identity optimum; both fog and non-FOG t stayed near 1.
+- Decision: REVERT (invalid). Results row retained; source not promoted.
+
+### 011 - warm-start 70/30 adaptation with calibrated fog-only DCP t target (2026-11-28)
+- Result: status=ok, minutes=14.6, valid=F, fog_brisque=32.2806, fog_niqe=13.5114, luma_ratio=0.9102, fog_t=0.832, sky_cast=0.0108, probe=16.882/0.8019.
+- Audit: last checkpoint fog t mean/median 0.814/0.814 and non-FOG min/median 0.796/0.876.
+- Issue: the fog-depth target band was reached, but the real-domain t target collapsed non-FOG transmission below the harness floor; probe PSNR and luma ratio also failed the user audit criteria.
+- Decision: REVERT (invalid). Three consecutive invalid runs (009, 010, 011) hit the loop stop rule; live source and `code/` restored to Run 008.
+
+### Verification after restoring Run 008 source (2026-11-28)
+- Root `config.py`, `losses.py`, `model.py`, `train.py` and `code/*.py` were restored from `runs/008/code/`.
+- check.py: CHECK OK, RTX 4060, 0.384M params, data path present; freeze.py --check: frozen files intact.
+- Decision: KEEP Run 008 as the current source state; no commit or push made for Runs 008-011.
+
+### 012 - fix collated is_fog, widen fog-only DCP target, warm-start run011 last (2026-11-28)
+- Root cause confirmation: WeatherPair returns a bool label that DataLoader collates to a tensor, so Run 011's `isinstance(idx_batch[2], (list, tuple))` check dropped the real-fog mask and `dcp_real` stayed 0.0 for all 12 epochs.
+- Fix: accept tensor labels in `train.py`, widen `_dcp_t_target` to [0.45, 0.92] with non-fog anchored to 1.0, set `lam_real_dcp=0.03`, keep 15 epochs, and initialize from `runs/011/last.pth` instead of the epoch-1-locked `best_probe.pth`.
+- Smoke: bs2, status=ok, valid=T, `dcp_real=0.050/0.099`; non-FOG t 0.916/0.920 and fog_t 0.860/0.877 after only two epochs.
+- Result: status=ok, minutes=17.9, valid=T, fog_brisque=30.3537, fog_niqe=12.5633, luma_ratio=0.9086, fog_t=0.845, sky_cast=0.0237, probe=18.218/0.7973.
+- Trajectory: `dcp_real` 0.210 -> 0.195, non-FOG t 0.989 -> 0.997, training FOG t 0.897 -> 0.834; evaluation per-weather FOG t 0.795 and non-FOG 0.995-0.998.
+- Issue: the silent `dcp_real` bug is fixed and guards pass, but BRISQUE regresses from Run 008 (25.4033 -> 30.3537), probe PSNR stays below the 20.8 target, and the result does not beat DCP. FOG t improved toward the requested band but did not reach the <0.78 telemetry target.
+- Decision: REVERT (valid but not better than the best valid run). Results row and `runs/012/` retained; live source and `code/*.py` restored from `runs/008/code/`. No commit or push made.
+
+### Run 012 visual review and ONNX/TensorRT readiness (2026-11-28)
+- Human visual audit of `runs/012/fig_fog_compare.png` (provided as `fig_fog_compare_7.jpg`) is complete; `results.tsv` `human_review` changed from `pending` to `reviewed` for row 012 only.
+- Visual result: neutral overcast skies, recovered asphalt/lane/vehicle/facade detail, plausible near/mid/far t ordering, conservative far-field clearing, and faint vertical scanline banding in Row 2's t map that is not visible in FP32 RGB output.
+- Checkpoint rationale: `runs/012/last.pth` (Epoch 15) is designated the primary ONNX/TensorRT candidate over `best_probe.pth` (Epoch 3): real-domain `fog_t` 0.8340 vs 0.8571 and `t_cons` 0.0473 vs 0.0590 for a 0.22 dB synthetic probe trade-off.
+- Export guardrails: static input shapes for the 64x64 bottleneck, inference-only RGB `forward(I)` graph, FP32 airlight/scattering inversion, and PyTorch/ONNX/TensorRT parity on a 50-frame IDD-AW slice before rollout. No export or TensorRT benchmark has been run yet.
+- New limitations logged: post-Epoch-9 `dcp_real` rebound (0.1753 -> 0.1947), subtle t banding, synthetic-to-real metric inversion, conservative horizon haze, training-time RGB-NIR calibration sensitivity, and missing FADE/detection-mAP/TensorRT benchmarks.
