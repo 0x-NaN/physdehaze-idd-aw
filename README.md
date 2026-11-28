@@ -6,17 +6,16 @@ Physics-constrained single-image fog removal from IDD-AW RGB frames. The model p
 
 Twelve runs completed: V1-V3 on Kaggle T4 and 001-012 on RTX 4060. Runs **007**, **008**, and **012** pass all validity guards and beat identity; Run **008** remains the best valid BRISQUE/SSIM checkpoint (BRISQUE 25.4033, NIQE 10.8257, FOG t 0.895, probe 19.115/0.8306; best-probe audit 19.428/0.8339). Run **007** remains the higher-probe-PSNR valid checkpoint (20.541/0.7368; best-probe audit 20.742/0.7644). Neither beats DCP BRISQUE 21.97, and neither has recorded human visual approval (`runs/007/fig_fog_compare.png`, `runs/008/fig_fog_compare.png`). Runs **009**, **010**, and **011** failed validity (identity or non-fog collapse); Run **012** fixed the silent `is_fog` tensor-collation bug and made `dcp_real` active, but its BRISQUE 30.3537 was worse than Run 008, so its source was reverted. All result rows and run folders are retained. Live source and `code/` are restored to Run **008**. Human visual review of `runs/012/fig_fog_compare.png` is complete: it restored asphalt/lane/vehicle detail with plausible t geometry and faint Row-2 scanline banding, but its worse BRISQUE kept the source reverted; `runs/012/last.pth` is designated the primary ONNX/TensorRT export candidate pending parity benchmarks.
 
-## What is in this repo
+## Repository layout
 
-- `RESEARCH_REPORT.md` - full write-up: architecture, baselines, the original nine runs, failure taxonomy, conclusions, future directions, a Run 007-012 audit addendum that supersedes the old negative-result conclusion, and a Run 012 visual/ONNX-TensorRT assessment.
-- `REASONING.md` - human visual verdicts on figures 004/005/006 and 012, the four-step checkpoint-audit hierarchy, and the Run 012 checkpoint/export rationale.
-- `BENCHMARK.md` - RTX 4060 measurements, architecture keyword, published model-size/compute comparisons, and checkpoint progression toward ONNX/TensorRT.
-- `artifacts/physdehaze_005_256.onnx` - ONNX graph for run 005 (float32 NCHW RGB, 1x3x256x256 input; outputs `restored`, `transmission`, `airlight`). Verified against PyTorch with max abs diff 2.32e-06.
-- `artifacts/export_info.json` - export metadata.
-- `artifacts/rtx4060_benchmark.json` - local RTX 4060 latency/FPS/VRAM measurements for run 005.
+- Root - kept here because `freeze.py` hashes the exact names/paths: `common.py`, `prep.py`, `evaluate.py`, `run_exp.py`, `freeze.py`, `baseline.json`, `FROZEN.sha256`, plus the editable sources `config.py`, `losses.py`, `model.py`, `train.py`, and `check.py`.
+- Root records/config - `results.tsv`, `requirements.txt`, `README.md`, `AGENTS.md`, `OPENCODE_INSTRUCTIONS.txt`, `opencode.json`.
+- `docs/` - reports and handoff notes: `RESEARCH_REPORT.md`, `REASONING.md`, `BENCHMARK.md`, `PROJECT_CONTEXT.md`, `CHANGES_LOG.md`, `WRITEUP.md`.
+- `tools/` - helper scripts: `export.py`, `backup.cmd`, `setup_windows.cmd`.
+- `artifacts/` - `physdehaze_005_256.onnx` (float32 NCHW RGB, 1x3x256x256 input; outputs `restored`, `transmission`, `airlight`; verified against PyTorch with max abs diff 2.32e-06), `export_info.json`, `rtx4060_benchmark.json`, `fig_proxy.json`.
 - `code/config.py`, `code/model.py`, `code/losses.py`, `code/train.py` - Run 008 valid source snapshot: audit-fix base plus capped/slow-ramped synthetic regularizer and a multi-scale gradient anchor; experiment routing, per-image haze synthesis, identity calibration, spatial bias/gate flags, deterministic seeding, source snapshotting, per-epoch non-FOG monitoring, and `best_probe.pth` are retained.
-- `PROJECT_CONTEXT.md` - copy-pasteable handoff with environment, contracts, baselines, run history, and engineering rules.
-- `results.tsv`, `CHANGES_LOG.md`, `baseline.json` - append-only experiment record and evaluation references.
+- `runs/` - append-only per-run folders with checkpoints, metrics, verdicts, history, figures, and code snapshots. Do not delete failed runs.
+- Paths in `docs/` are written relative to the repo root unless they start with `../`.
 
 ## Engineering fixes in runs 007-008
 
@@ -26,7 +25,7 @@ Twelve runs completed: V1-V3 on Kaggle T4 and 001-012 on RTX 4060. Runs **007**,
 - Training snapshots `code/*.py` into each run, logs per-epoch non-FOG `t`, and saves `best_probe.pth`.
 - Run 008 caps terminal synthetic `t_loss`/`tv` regularization at 65%, stretches the ramp over 20 epochs, and adds a full/half-resolution gradient anchor to protect vehicle and foliage edges.
 
-Not included: the IDD-AW dataset, the clear BDD frames, the comparison figures, and the frozen harness (`common.py`, `prep.py`, `evaluate.py`, `run_exp.py`, `freeze.py`).
+Not included: the IDD-AW dataset and clear BDD frames. Comparison figures are retained under `runs/`; the frozen harness (`common.py`, `prep.py`, `evaluate.py`, `run_exp.py`, `freeze.py`, `baseline.json`, `FROZEN.sha256`) is tracked at the repo root.
 
 ## Model
 

@@ -9,7 +9,7 @@ so every proxy metric can be gamed. Your job is to find changes that genuinely h
 raise a number.
 
 STEP 0 - READ BEFORE ANYTHING ELSE (every session)
-  1. CHANGES_LOG.md   (history of what broke before - do not repeat old mistakes)
+  1. docs/CHANGES_LOG.md   (history of what broke before - do not repeat old mistakes)
   2. results.tsv      (every run so far; empty or header-only means no runs yet)
   3. The newest runs\<id>\train.log and runs\<id>\verdict.json, if they exist
   4. config.py, losses.py, model.py, train.py  (current state)
@@ -22,7 +22,7 @@ STEP 1 - SANITY CHECK (once per session)
   e) python freeze.py --check        must print "frozen files intact"
   f) Once per machine, before the first experiment:  python check.py --mem
      Use the recommended bs for CFG["bs"] in config.py. If the recommendation is below 16, change it and write
-     "bs 16 -> N: check.py --mem recommended N" in CHANGES_LOG.md.
+     "bs 16 -> N: check.py --mem recommended N" in docs/CHANGES_LOG.md.
 
 FIRST REAL RUN - THE HUMAN STARTS IT, NOT THE AGENT
   python run_exp.py "base: hpc-idd_ef1a27 params on RTX 4060" --epochs 25 --wall-minutes 240
@@ -46,7 +46,7 @@ FILES
   EDITABLE: config.py, losses.py, model.py, train.py
   FROZEN (never edit; run_exp.py aborts if they change): common.py, prep.py, evaluate.py, run_exp.py,
             freeze.py, baseline.json, FROZEN.sha256
-  NEVER DELETE: runs\, results.tsv, CHANGES_LOG.md, data\
+  NEVER DELETE: runs\, results.tsv, docs/CHANGES_LOG.md, data\
   Model contract: model.build() returns a module; forward(I) returns (J, t, A, t_logits, A_logits).
   Keep it ONNX-exportable (no custom ops).
 
@@ -62,7 +62,7 @@ THE LOOP (max 8 experiments per session unless the human says otherwise)
        REVERT -> git checkout -- config.py model.py losses.py train.py
                  git add results.tsv
                  git commit -m "exp <id>: reverted"
-  7. Append an entry to CHANGES_LOG.md (format below). Copy numbers from results.tsv, do not estimate.
+  7. Append an entry to docs/CHANGES_LOG.md (format below). Copy numbers from results.tsv, do not estimate.
   8. Go to 1, or stop.
 
   A run is INVALID if any guard fails (verdict.json "reasons"). Invalid runs never count, even if
@@ -86,13 +86,13 @@ NEVER
   - Use git push, git reset, or delete files.
   - Start --full (60 epochs) runs. Only the human starts those, after a valid short run.
 
-ISSUES TO WATCH (from earlier notebook versions - see CHANGES_LOG.md for detail)
+ISSUES TO WATCH (from earlier notebook versions - see docs/CHANGES_LOG.md for detail)
   - Over-dark output (J/I luma < 0.45) and red or magenta skies
   - Identity output (FOG t median > 0.97): the model learned nothing from real fog
   - t fires on rain, snow or low light (non-fog t median < 0.9): haze detector is too broad
   - Loss falling while images get worse: the loss is being gamed, not improved
 
-CHANGES_LOG.md ENTRY FORMAT (append only, never rewrite old entries)
+docs/CHANGES_LOG.md ENTRY FORMAT (append only, never rewrite old entries)
   ### <id> - <hypothesis>  (<YYYY-MM-DD>)
   - Result: valid=<T/F>, fog_brisque=<x>, fog_niqe=<x>, luma_ratio=<x>, fog_t=<x>, sky_cast=<x>
   - Issue: <what went wrong or what did not improve; "none" if none>

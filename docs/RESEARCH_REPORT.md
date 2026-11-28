@@ -1,6 +1,6 @@
 # Physics-Constrained Dehazing on IDD-AW: A Negative Result with Failure-Mode Analysis
 
-Technical report. All Phase 2 numbers are taken from `results.tsv`, the per-run `metrics.json`/`verdict.json`/`history.json`, and `baseline.json`. Phase 1 numbers are the Kaggle T4 values supplied in the write-up request; V3's NIQE and FOG t were cross-checked against the saved logs.
+Technical report. Paths in code spans are repo-root-relative unless they start with `../`. All Phase 2 numbers are taken from `results.tsv`, the per-run `metrics.json`/`verdict.json`/`history.json`, and `baseline.json`. Phase 1 numbers are the Kaggle T4 values supplied in the write-up request; V3's NIQE and FOG t were cross-checked against the saved logs.
 
 Sections 4-9 document the original six-RTX-run report and its Phase 1 context; they are intentionally historical. Section 10 supersedes the earlier "no run passed the guards" conclusion with Runs 007-012, and section 11 records the Run 012 visual review and edge-export status.
 

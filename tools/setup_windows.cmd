@@ -1,5 +1,6 @@
 @echo off
-REM Run once, in cmd, from this folder. Needs Python 3.10-3.12 and Git on PATH.
+cd /d "%~dp0.."
+REM Run once, in cmd, from the repo root. Needs Python 3.10-3.12 and Git on PATH.
 python -m venv .venv
 call .venv\Scripts\activate
 python -m pip install --upgrade pip

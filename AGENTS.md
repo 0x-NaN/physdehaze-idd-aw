@@ -3,7 +3,7 @@
 > MASTER INSTRUCTIONS: OPENCODE_INSTRUCTIONS.txt. If this file and that one disagree, that file wins.
 > Environment note: current workstation checks used PowerShell and global Python 3.12; `.venv` may be absent. The master procedure still governs experiment behavior.
 
-**READ `OPENCODE_INSTRUCTIONS.txt` FIRST. It is the full procedure and wins on any conflict. Then read `CHANGES_LOG.md`.**
+**READ `OPENCODE_INSTRUCTIONS.txt` FIRST. It is the full procedure and wins on any conflict. Then read `docs/CHANGES_LOG.md`.**
 
 Goal: a small model (PhysDehazeNet: predicts transmission t and airlight A, J = (I - A(1-t))/t) that removes real fog from IDD-AW RGB
 frames, trained with NIR as an auxiliary signal. There is NO ground truth for real fog, so every proxy can be gamed. Your job is to find

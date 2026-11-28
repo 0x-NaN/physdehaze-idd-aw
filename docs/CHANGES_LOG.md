@@ -183,3 +183,9 @@ Result of check: No. IDD-AW raw train has only FOG/LOWLIGHT/RAIN/SNOW; the organ
 - Updated `PROJECT_CONTEXT.md` with the active repo/data paths, Run 008 live source snapshot, valid Runs 007/008/012, completed Run 012 review, and pending Run 012 parity benchmarks.
 - Scoped stale `RESEARCH_REPORT.md` conclusions to the original runs and corrected `human_review` wording: Run 012 is `reviewed`, other rows remain pending.
 - Added untracked harness scripts, config files, and run metadata/figures/code snapshots to the repository while keeping `.pth`, `.onnx`, `.engine`, data, and caches ignored.
+
+### Filesystem cleanup (2026-11-28)
+- Created `docs/` and `tools/`; moved reports/handoff notes into `docs/` and helper scripts into `tools/`.
+- Kept the frozen harness, active entrypoints, results table, and config/instruction files at the repo root because `freeze.py` validates exact root paths.
+- Moved `fig_proxy.json` to `artifacts/` and updated `tools/export.py`, `tools/backup.cmd`, and `tools/setup_windows.cmd` to resolve paths from the repository root.
+- Updated `README.md`, `AGENTS.md`, `OPENCODE_INSTRUCTIONS.txt`, `PROJECT_CONTEXT.md`, `RESEARCH_REPORT.md`, and `WRITEUP.md` for the new layout. No experiment code or run records changed.

@@ -1,5 +1,8 @@
-"""python export.py <tag> : ONNX (dynamic batch, 256x256) + plain weights, verified against PyTorch. Build the TensorRT engine ON the Jetson."""
+"""python tools/export.py <tag> : ONNX (dynamic batch, 256x256) + plain weights, verified against PyTorch. Build the TensorRT engine ON the Jetson."""
 import sys, json
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 import numpy as np, torch, torch.nn as nn
 import common as C
 from common import IDDawPair, pick, stack

@@ -11,6 +11,15 @@
 - Valid runs: 007 (`BRISQUE 28.157`, probe `20.541/0.7368`), 008 (`BRISQUE 25.4033`, probe `19.115/0.8306`), and 012 (`BRISQUE 30.3537`, probe `18.218/0.7973`). None beats DCP BRISQUE `21.9719`.
 - Run 012: human-reviewed `fig_fog_compare.png` is recorded in `RESEARCH_REPORT.md` section 11; `runs/012/last.pth` is the primary ONNX/TensorRT export candidate pending parity tests. Human visual review remains pending for Runs 007 and 008.
 
+## 1b. Filesystem layout
+
+- Paths in this handoff are repo-root-relative unless they start with `../`.
+- Root - frozen harness and active sources stay here because `freeze.py` hashes exact root names/paths: `common.py`, `prep.py`, `evaluate.py`, `run_exp.py`, `freeze.py`, `baseline.json`, `FROZEN.sha256`, `config.py`, `losses.py`, `model.py`, `train.py`, `check.py`, `results.tsv`.
+- `docs/` - `RESEARCH_REPORT.md`, `REASONING.md`, `BENCHMARK.md`, `PROJECT_CONTEXT.md`, `CHANGES_LOG.md`, `WRITEUP.md`.
+- `tools/` - `export.py`, `backup.cmd`, `setup_windows.cmd`; helpers now `cd` to the repo root or insert the repo root on `sys.path`.
+- `artifacts/` - benchmark metadata, the run-005 ONNX graph, and `fig_proxy.json`.
+- `code/` and `runs/` - snapshot sources and append-only run records; never delete failed runs.
+
 ## 2. Model Contract (`code/model.py`)
 - **Entrypoint:** `build() -> nn.Module` accepting `(B, 3, 256, 256)` in `[0, 1]` and returning `(J, t, A, t_logits, A_logits)`. Must use standard ONNX-exportable operators only.
 - **Architecture (`PhysDehazeNetV3`):** 379,924 parameters (~15.99G MACs / 31.99G FLOPs at `256x256`). Two-stage CNN encoder (`3 -> 48 -> 96` at `64x64`), two 4-head `TBlock` attention layers over 4,096 tokens (with optional `3x3` depthwise spatial bias), bilinear `4x` upsample + encoder skip (`48` ch), bounded heads `t = 0.1 + 0.9*sigmoid(lt)` and `A = 0.5 + 0.5*sigmoid(la)`, and analytic Koschmieder inversion `J = (I - A*(1 - t)) / t`.
