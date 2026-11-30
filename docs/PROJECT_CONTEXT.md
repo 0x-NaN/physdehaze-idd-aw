@@ -22,8 +22,9 @@
 
 ## 2. Model Contract (`model.py`)
 - **Entrypoint:** `build() -> nn.Module` accepting `(B, 3, 256, 256)` in `[0, 1]` and returning `(J, t, A, t_logits, A_logits)`. Must use standard ONNX-exportable operators only.
+- **Inference input:** RGB-only; NIR is a training auxiliary in `losses.py`. Edge deployment needs no NIR sensor, co-registration, or stereo calibration.
 - **Architecture (`PhysDehazeNetV3`):** 379,924 parameters (~15.99G MACs / 31.99G FLOPs at `256x256`). Two-stage CNN encoder (`3 -> 48 -> 96` at `64x64`), two 4-head `TBlock` attention layers over 4,096 tokens (with optional `3x3` depthwise spatial bias), bilinear `4x` upsample + encoder skip (`48` ch), bounded heads `t = 0.1 + 0.9*sigmoid(lt)` and `A = 0.5 + 0.5*sigmoid(la)`, and analytic Koschmieder inversion `J = (I - A*(1 - t)) / t`.
-- **Legacy Checkpoint Note:** Loading `runs/005/last.pth` or `artifacts/physdehaze_005_256.onnx` requires `MODEL = dict(dim=48, spatial_bias=False, use_gate=False, soft_clamp=False)`.
+- **Legacy Checkpoint Note:** Loading the local, gitignored Run 005 checkpoint/ONNX requires `MODEL = dict(dim=48, spatial_bias=False, use_gate=False, soft_clamp=False)`.
 
 ## 3. Evaluation Baselines & Validity Guards
 - **Dataset Reality:** IDD-AW has `FOG`, `RAIN`, `SNOW`, and `LOWLIGHT` RGB + co-registered NIR frames (`154` FOG frames in `val`), but **no paired clear RGB ground truth**.
@@ -40,7 +41,7 @@
 - **Phase 2A (RTX 4060, Runs 001–003, Unpaired Weak Losses):** Proxy losses gamed without removing haze (`BRISQUE 44.29–48.34`, worse than identity; `FOG t = 0.901–0.914`).
 - **Phase 2B (RTX 4060, Runs 004–006, Supervised on BDD100K Clear-Day):**
   - `004` (neutral `A`): `20.739 dB` probe (beats DCP), `BRISQUE 34.43`, `FOG t = 0.496`, `non-fog t = 0.647` (fires on rain/snow/lowlight).
-  - `005` (warm/pink `A`): `BRISQUE 33.41` (beats identity), `NIQE 14.93`, `probe 17.52 dB`, `FOG t = 0.482`, `non-fog t = 0.657`. Selected by human visual review as the best qualitative checkpoint among runs 004-006 and exported to `artifacts/physdehaze_005_256.onnx` (`2.32e-06` max abs diff vs PyTorch; `10.51 ms` FP32 batch-1 / `4.05 ms` FP16 batch-4 on RTX 4060).
+  - `005` (warm/pink `A`): `BRISQUE 33.41` (beats identity), `NIQE 14.93`, `probe 17.52 dB`, `FOG t = 0.482`, `non-fog t = 0.657`. Selected by human visual review as the best qualitative checkpoint among runs 004-006 and exported locally to a gitignored ONNX (`2.32e-06` max abs diff vs PyTorch; `10.51 ms` FP32 batch-1 / `4.05 ms` FP16 batch-4 on RTX 4060).
   - `006` (real non-fog `ReLU(0.95 - t)` penalty on shared head): Collapsed to identity across all weather (`FOG t = 0.999`, `non-fog t = 0.999`, stopped at epoch 7).
 
 ## 5. Active Engineering Rules

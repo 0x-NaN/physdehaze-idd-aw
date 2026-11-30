@@ -15,7 +15,7 @@ Purpose: one reference file for our measured hardware numbers and published mode
 
 Machine-readable source: `artifacts/rtx4060_benchmark.json`.
 
-Measurement setup: run **005** `runs/005/last.pth`, NVIDIA GeForce RTX 4060 Laptop GPU (8187.5 MB VRAM), eager PyTorch 2.12.0+cu126, no TensorRT, random `3×256×256` input, 50 warmup iterations, 200 measured iterations. Static model memory is 1.5 MB.
+Measurement setup: run **005** local gitignored `runs/005/last.pth`, NVIDIA GeForce RTX 4060 Laptop GPU (8187.5 MB VRAM), eager PyTorch 2.12.0+cu126, no TensorRT, random `3×256×256` input, 50 warmup iterations, 200 measured iterations. Static model memory is 1.5 MB.
 
 | Condition | Precision | Batch | ms/image | FPS | Peak VRAM |
 |---|---|---:|---:|---:|---:|

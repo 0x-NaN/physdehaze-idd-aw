@@ -195,3 +195,8 @@ Result of check: No. IDD-AW raw train has only FOG/LOWLIGHT/RAIN/SNOW; the organ
 - Untracked `AGENTS.md`, `OPENCODE_INSTRUCTIONS.txt`, and `opencode.json` with `git rm --cached`; local copies remain for OpenCode and are ignored by the root `.gitignore`.
 - Ignored and untracked heavy binaries (`runs/**/*.pth`, `runs/**/*.pt`, `*.pth`, `*.pt`, `*.onnx`, `*.engine`, `*.plan`) while keeping local model files intact.
 - Verified the root `code/` files were byte-identical to the active root scripts and to `runs/008/code/`; removed the redundant root `code/` folder so the root scripts are the single source of truth. Per-run code snapshots under `runs/` remain.
+
+### Repository bloat and documentation sync (2026-11-29)
+- Replaced `.gitignore` with the deduplicated rule set and added `runs/**/real_ep*.png`, `runs/**/export/`, `runs/smoke/`, and `runs/EXP006_INSTRUCTIONS.txt` so intermediate grids, generated exports, and scratch instructions stay local.
+- Untracked 71 intermediate `real_ep*.png` grids and the `runs/smoke/` folder with `git rm --cached`; local copies remain intact. Kept `fig_fog_compare.png`, metrics/verdict/history JSON, train logs, and per-run `code/` snapshots tracked.
+- Updated `README.md`, `WRITEUP.md`, `PROJECT_CONTEXT.md`, and `RESEARCH_REPORT.md` so gitignored checkpoints/ONNX are described as locally generated via `python tools/export.py <tag>`, and clarified that edge inference is RGB-only with no NIR sensor or stereo calibration required.

@@ -213,7 +213,7 @@ Human visual review of `runs/012/fig_fog_compare.png` (provided as `fig_fog_comp
 
 - **Checkpoint selection:** export `runs/012/last.pth` rather than `best_probe.pth`. Epoch 3 maximises synthetic probe PSNR (18.4358 dB), while Epoch 15 gives stronger real-domain fog response (`fog_t` 0.8340 vs 0.8571) and tighter transmission stability (`t_cons` 0.0473 vs 0.0590) for a 0.22 dB synthetic probe trade-off.
 - **Mixed-precision guardrails:** the 0.38M CNN-Transformer backbone can be evaluated for FP16 TensorRT throughput, but airlight estimation and the inversion `J = (I - A(1 - t)) / max(t, t0)` should remain FP32. FP16 rounding near small t values or global airlight reductions can amplify banding into visible color artifacts.
-- **Static-shape export:** export opset 17 with fixed H,W input dimensions and run `onnxsim` before building the engine. The current model contract is RGB-only at inference (`forward(I)`); NIR is a training auxiliary, so no paired RGB+NIR input is required unless the architecture is changed.
+- **Static-shape export:** export opset 17 with fixed H,W input dimensions and run `onnxsim` before building the engine. The current model contract is RGB-only at inference (`forward(I)`); NIR is a training auxiliary, so no paired RGB+NIR input is required unless the architecture is changed. A standard RGB camera is sufficient at inference; no NIR sensor, co-registration, or stereo calibration is required.
 - **Parity gate:** before rollout, compare PyTorch FP32, ONNX Runtime, and TensorRT outputs on a 50-frame IDD-AW validation slice; require `max_abs_diff < 1e-3` on t and PSNR delta `< 0.05 dB` on restored RGB.
 
 ### New limitations identified in Run 012

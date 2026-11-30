@@ -1,11 +1,3 @@
-.venv/
-__pycache__/
-data/
-runs/**/*.pth
-runs/**/*.pth.tmp
-runs/**/*.onnx
-*.engine
-
 # Local AI agent & OpenCode instructions (kept locally, hidden from GitHub)
 AGENTS.md
 OPENCODE_INSTRUCTIONS.txt
@@ -17,9 +9,14 @@ data/
 .venv/
 venv/
 
-# Heavy model checkpoints & edge binaries
+# Heavy model checkpoints, edge binaries & intermediate epoch grids
 runs/**/*.pth
+runs/**/*.pth.tmp
 runs/**/*.pt
+runs/**/real_ep*.png
+runs/**/export/
+runs/smoke/
+runs/EXP006_INSTRUCTIONS.txt
 *.pth
 *.pt
 *.onnx

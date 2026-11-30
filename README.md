@@ -29,9 +29,11 @@ Not included: the IDD-AW dataset and clear BDD frames. Comparison figures are re
 
 ## Model
 
-Architecture keyword: **physics-constrained hybrid CNN–Transformer dehazing network**. `PhysDehazeNetV3` (0.384M parameters with the new 3x3 depthwise spatial bias) uses a conv encoder, two transformer blocks at 64x64, a bilinear upsample with an encoder skip, and two bounded heads: `t = 0.1 + 0.9*sigmoid(.)` and `A = 0.5 + 0.5*sigmoid(.)`. `MODEL['spatial_bias']=False`, `MODEL['use_gate']=False`, `MODEL['soft_clamp']=False` reproduces the legacy run-005 shape for loading `runs/005/last.pth` and `artifacts/physdehaze_005_256.onnx`; the optional `use_gate=True` path is not enabled in runs 007 or 008. Bounding both heads prevents the saturated `t = A = 1` identity collapse seen in earlier versions. The notebook-reported T4 figures were 16.3 ms latency, 61 FPS, 133 MB peak VRAM; they were not reproduced on a T4. A local RTX 4060 benchmark of run 005 measured 10.51 ms / 95.1 FPS / 86.7 MB peak VRAM at batch 1 in FP32, 10.60 ms / 94.4 FPS / 79.6 MB peak with FP16 autocast, and 234.8-246.7 FPS at batch 4-16 with 287-1118 MB peak. Analytic complexity is about 16.0G MACs (32.0G FLOPs) per 256x256 frame, dominated by the two 4096-token attention blocks. Jetson benchmarks have not been run.
+Architecture keyword: **physics-constrained hybrid CNN–Transformer dehazing network**. `PhysDehazeNetV3` (0.384M parameters with the new 3x3 depthwise spatial bias) uses a conv encoder, two transformer blocks at 64x64, a bilinear upsample with an encoder skip, and two bounded heads: `t = 0.1 + 0.9*sigmoid(.)` and `A = 0.5 + 0.5*sigmoid(.)`. `MODEL['spatial_bias']=False`, `MODEL['use_gate']=False`, `MODEL['soft_clamp']=False` reproduces the legacy run-005 shape; its checkpoint and ONNX graph are generated locally and are not tracked by Git. The optional `use_gate=True` path is not enabled in runs 007 or 008. Bounding both heads prevents the saturated `t = A = 1` identity collapse seen in earlier versions. The notebook-reported T4 figures were 16.3 ms latency, 61 FPS, 133 MB peak VRAM; they were not reproduced on a T4. A local RTX 4060 benchmark of run 005 measured 10.51 ms / 95.1 FPS / 86.7 MB peak VRAM at batch 1 in FP32, 10.60 ms / 94.4 FPS / 79.6 MB peak with FP16 autocast, and 234.8-246.7 FPS at batch 4-16 with 287-1118 MB peak. Analytic complexity is about 16.0G MACs (32.0G FLOPs) per 256x256 frame, dominated by the two 4096-token attention blocks. Jetson benchmarks have not been run.
 
 ## Edge deployment context
+
+Inference is RGB-only: `model.forward(I)` takes `(B, 3, 256, 256)`, and NIR is used only as a training auxiliary in `losses.py`. A target edge device needs a standard RGB camera; no NIR sensor, co-registration, or stereo calibration is required at inference.
 
 A sub-10M parameter budget is reasonable for Jetson-class deployment but not sufficient by itself; MACs and memory traffic matter as much as parameter count. Published examples: GridDehazeNet 0.96M parameters / 21.49G FLOPs, FFA-Net 4.46M / about 287.8G FLOPs, MB-TaylorFormer-B 2.68M / 38.5G MACs, MSBDN 31.35M, TransWeather 31M, DeHamer 132M. Our 0.38M / about 16.0G MACs is small, but the attention bottleneck is the dominant cost. For Raspberry Pi, only sub-1M low-MAC models are realistic without on-device measurement; for Jetson, FP16 and TensorRT conversion still need validation.
 
@@ -47,15 +49,26 @@ The graph is opset 17 with a dynamic batch dimension on `hazy` (`batch x 3 x 256
 
 ## Using the ONNX artifact
 
+Weights, ONNX files, and TensorRT engines are generated locally and ignored by Git. Export the current candidate from its local checkpoint:
+
+```powershell
+$env:DEHAZE_DATA='C:\dehaze\work\iddaw_organized'
+python tools/export.py 012
+```
+
+This writes `runs/012/export/physdehaze_012_256.onnx`, `physdehaze_012_weights.pth`, and `export_info.json`. Install the runtime dependencies with:
+
 ```powershell
 python -m pip install onnx onnxruntime
 ```
 
-On Jetson, convert and compare FP16 against FP32 before trusting it:
+On Jetson, run these from `runs/012/export/`, build an FP32 reference engine first, then compare FP16 against it:
 
 ```bash
-trtexec --onnx=physdehaze_005_256.onnx --fp16 --saveEngine=physdehaze.engine \
+trtexec --onnx=physdehaze_012_256.onnx --saveEngine=physdehaze_012_fp32.engine \
+  --minShapes=hazy:1x3x256x256 --optShapes=hazy:1x3x256x256 --maxShapes=hazy:1x3x256x256
+trtexec --onnx=physdehaze_012_256.onnx --fp16 --saveEngine=physdehaze_012_fp16.engine \
   --minShapes=hazy:1x3x256x256 --optShapes=hazy:1x3x256x256 --maxShapes=hazy:1x3x256x256
 ```
 
-`J` divides by `t >= 0.1`, so FP16 saturation is a real risk. Runs 007 and 008 have not been exported to ONNX yet.
+`J` divides by `t >= 0.1`, so FP16 saturation is a real risk. Run 012 is the designated export candidate; no TensorRT parity benchmark has been recorded.

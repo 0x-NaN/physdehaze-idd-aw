@@ -148,10 +148,11 @@ it is **not implemented** in this study.
 
 The analytic inversion keeps the model small: **0.38M parameters**. Reported deployment figures
 on an NVIDIA T4 (FP16 TensorRT) are **16 ms/frame, 61 FPS, 133 MB VRAM**. The reproducible
-artifact path is `python tools/export.py 005` (dynamic-batch 256×256 ONNX, verified against PyTorch,
+artifact path is `python tools/export.py <tag>` (dynamic-batch 256×256 ONNX, verified against PyTorch,
 then `trtexec --fp16` on the Jetson/T4). The Run 005 ONNX artifact was exported later and is
-tracked at `artifacts/physdehaze_005_256.onnx`; current Run 012 TensorRT parity work is pending
-in `RESEARCH_REPORT.md` section 11.
+reproduced locally with `python tools/export.py <tag>` using matching model flags and is
+intentionally not tracked; current Run 012 TensorRT parity work is pending in
+`RESEARCH_REPORT.md` section 11.
 
 ## 8. Limitations and claim boundaries
 
